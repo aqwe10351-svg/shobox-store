@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة شوبوكس</title>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111; }
+    header { background: #111827; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .box { background: #fff; margin: 14px auto; max-width: 980px; padding: 16px; border-radius: 8px; }
+    input, select { padding: 7px; margin: 4px; border: 1px solid #ccc; border-radius: 6px; }
+    .btn { background: #d32f2f; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: right; }
+    .chat { height: 240px; overflow: auto; background: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .m { padding: 8px 12px; border-radius: 8px; max-width: 80%; white-space: pre-line; }
+    .customer { background: #fee2e2; align-self: flex-start; }
+    .admin { background: #dbeafe; align-self: flex-end; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>لوحة صاحب المتجر</strong>
+    <a href="customer.html" target="_blank" style="color:#fff">نسخة العميل</a>
+  </header>
+
+  <div class="box">
+    <h3>الواجهة والرد التلقائي</h3>
+    <input id="sname" placeholder="اسم المتجر" />
+    <input id="hero" placeholder="عبارة الرئيسية" />
+    <input id="color" type="color" />
+    <input id="autotext" placeholder="نص الرد التلقائي" />
+    <label><input type="checkbox" id="autoon" /> تفعيل</label>
+    <button class="btn" onclick="saveSet()">حفظ</button>
+  </div>
+
+  <div class="box">
+    <h3>الخصومات</h3>
+    <input id="dcode" placeholder="الكود" />
+    <input id="damt" type="number" step="0.001" placeholder="القيمة ر.ع" />
+    <button class="btn" onclick="addDisc()">إضافة</button>
+    <div id="dlist"></div>
+  </div>
+
+  <div class="box">
+    <h3>المنتجات</h3>
+    <table>
+      <thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>حفظ</th></tr></thead>
+      <tbody id="pbody"></tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <h3>الطلبات</h3>
+    <table>
+      <thead><tr><th>رقم</th><th>العميل</th><th>مرات الطلب</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+      <tbody id="obody"></tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <h3>الدردشة</h3>
+    <div class="chat" id="chat"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="reply" placeholder="اكتب ردك..." style="flex:1;margin:0" />
+      <button class="btn" onclick="send()">رد</button>
+    </div>
+  </div>
+
+  <script>
+    let db = { settings: {}, products: [], discounts: [], orders: [], messages: [] };
+
+    async function load() {
+      const res = await fetch('/api/db', { cache: 'no-store' });
+      db = await res.json();
+      sname.value = db.settings.storeName || '';
+      hero.value = db.settings.heroTitle || '';
+      color.value = db.settings.barColor || '#d32f2f';
+      autotext.value = db.settings.autoText || '';
+      autoon.checked = !!db.settings.autoEnabled;
+
+      pbody.innerHTML = (db.products || []).map((p, i) => `
+        <tr>
+          <td>${p.name}</td>
+          <td><input id="pr${i}" type="number" step="0.001" value="${p.price}" /></td>
+          <td><input id="st${i}" type="number" value="${p.stock}" /></td>
+          <td><button class="btn" onclick="saveP(${i})">حفظ</button></td>
+        </tr>
+      `).join('');
+
+      const counts = {};
+      (db.orders || []).forEach(o => counts[o.phone] = (counts[o.phone] || 0) + 1);
+      obody.innerHTML = (db.orders || []).map((o, i) => `
+        <tr>
+          <td>#${o.num}</td>
+          <td>${o.name} (${o.phone})</td>
+          <td>${counts[o.phone] || 1}</td>
+          <td>${o.total}</td>
+          <td>
+            <select onchange="setS(${i}, this.value)">
+              <option ${o.status === 'قيد التنفيذ' ? 'selected' : ''}>قيد التنفيذ</option>
+              <option ${o.status === 'تم التنفيذ' ? 'selected' : ''}>تم التنفيذ</option>
+              <option ${o.status === 'ملغي' ? 'selected' : ''}>ملغي</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+
+      dlist.innerHTML = (db.discounts || []).map(d => `<div>${d.code} -${d.amount} ر.ع</div>`).join('');
+      chat.innerHTML = (db.messages || []).map(m => `<div class="m ${m.sender}">${m.text}</div>`).join('');
+    }
+
+    async function save() {
+      await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(db)
+      });
+      await load();
+    }
+
+    function saveSet() {
+      db.settings = {
+        storeName: sname.value,
+        heroTitle: hero.value,
+        barColor: color.value,
+        autoText: autotext.value,
+        autoEnabled: autoon.checked
+      };
+      save();
+    }
+
+    function saveP(i) {
+      db.products[i].price = Number(document.getElementById('pr' + i).value);
+      db.products[i].stock = Number(document.getElementById('st' + i).value);
+      save();
+    }
+
+    function addDisc() {
+      if (!dcode.value.trim()) return;
+      db.discounts.push({ code: dcode.value.trim(), amount: Number(damt.value || 0) });
+      dcode.value = ''; damt.value = '';
+      save();
+    }
+
+    function setS(i, v) {
+      db.orders[i].status = v;
+      save();
+    }
+
+    function send() {
+      if (!reply.value.trim()) return;
+      db.messages.push({ sender: 'admin', text: reply.value.trim() });
+      reply.value = '';
+      save();
+    }
+
+    setInterval(load, 2000);
+    load();
+  </script>
+</body>
+</html>
