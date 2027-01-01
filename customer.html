@@ -7,13 +7,15 @@
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body { margin: 0; background: #fff; color: #222; }
-    header { background: #d32f2f; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    nav button { background: none; border: 0; color: #fff; font-size: 15px; cursor: pointer; margin: 0 4px; padding: 6px 10px; border-radius: 6px; }
+    header { background: #d32f2f; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav button { background: none; border: 0; color: #fff; font-size: 15px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
     nav button:hover { background: rgba(255,255,255,0.18); }
     .page { display: none; max-width: 980px; margin: 24px auto; padding: 0 16px; }
     .page.active { display: block; }
+    .hero-box { text-align: center; padding: 80px 20px; border-radius: 12px; background-size: cover; background-position: center; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; text-align: center; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; text-align: center; background: #fff; }
     .btn { background: #d32f2f; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
     .btn:disabled { background: #bbb; cursor: not-allowed; }
     .btn.added { background: #15803d; }
@@ -33,18 +35,15 @@
 <body>
   <header id="bar">
     <strong id="sname">شوبوكس</strong>
-    <nav>
-      <button type="button" data-go="home">الرئيسية</button>
-      <button type="button" data-go="shop">المنتجات</button>
-      <button type="button" data-go="gaming">جيمنج</button>
-      <button type="button" data-go="cart">السلة (<span id="cnt">0</span>)</button>
-      <button type="button" data-go="chat-page">الدردشة</button>
-    </nav>
+    <nav id="nav"></nav>
   </header>
 
-  <section id="home" class="page active" style="text-align:center;padding:80px 10px">
-    <h1 id="hero">تسوق أكثر وبسعر أقل</h1>
-    <button type="button" class="btn" data-go="shop">تسوق الآن</button>
+  <section id="home" class="page active">
+    <div id="hero-box" class="hero-box">
+      <h1 id="hero" style="margin-top:0">تسوق أكثر وبسعر أقل</h1>
+      <p id="hero-sub" style="max-width:620px;margin:0 auto 20px"></p>
+      <button type="button" class="btn" id="hero-btn" data-go="shop">تسوق الآن</button>
+    </div>
   </section>
 
   <section id="shop" class="page">
@@ -53,8 +52,8 @@
   </section>
 
   <section id="gaming" class="page" style="text-align:center;padding:80px 10px">
-    <h2>حسابات البلايستيشن ومنتجات الجيمنج</h2>
-    <p>قيد الإنشاء قريباً...</p>
+    <h2 id="gaming-title">جيمنج</h2>
+    <p id="gaming-body">حسابات البلايستيشن ومنتجات الجيمنج — قيد الإنشاء قريباً...</p>
   </section>
 
   <section id="cart" class="page">
@@ -79,13 +78,24 @@
     </div>
   </section>
 
+  <div id="custom-pages"></div>
+
   <div id="toast" class="toast">تم الإضافة إلى السلة</div>
 
   <script>
-    let db = { settings: {}, products: [], discounts: [], orders: [], messages: [] };
+    let db = { settings: {}, pages: [], products: [], discounts: [], orders: [], messages: [] };
     let cart = [];
     let disc = 0;
     let toastTimer = null;
+    let currentPage = "home";
+
+    const DEFAULT_PAGES = [
+      { id: "home", title: "الرئيسية", visible: true, builtIn: true, content: "" },
+      { id: "shop", title: "المنتجات", visible: true, builtIn: true, content: "" },
+      { id: "gaming", title: "جيمنج", visible: true, builtIn: true, content: "حسابات البلايستيشن ومنتجات الجيمنج — قيد الإنشاء قريباً..." },
+      { id: "cart", title: "السلة", visible: true, builtIn: true, content: "" },
+      { id: "chat-page", title: "الدردشة", visible: true, builtIn: true, content: "" }
+    ];
 
     function showToast(text) {
       const el = document.getElementById("toast");
@@ -119,9 +129,54 @@
     }
 
     function go(id) {
+      currentPage = id;
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       const el = document.getElementById(id);
       if (el) el.classList.add("active");
+    }
+
+    function renderPagesAndNav() {
+      const pages = Array.isArray(db.pages) && db.pages.length ? db.pages : DEFAULT_PAGES;
+      const nav = document.getElementById("nav");
+      nav.replaceChildren();
+
+      const customWrap = document.getElementById("custom-pages");
+      customWrap.replaceChildren();
+
+      pages.forEach(pg => {
+        if (!pg.builtIn) {
+          const sec = document.createElement("section");
+          sec.id = `custom-${pg.id}`;
+          sec.className = "page";
+          const h2 = document.createElement("h2");
+          h2.textContent = pg.title;
+          const p = document.createElement("p");
+          p.style.whiteSpace = "pre-line";
+          p.textContent = pg.content || "";
+          sec.append(h2, p);
+          customWrap.appendChild(sec);
+        }
+
+        if (pg.id === "gaming" && pg.content) {
+          document.getElementById("gaming-title").textContent = pg.title || "جيمنج";
+          document.getElementById("gaming-body").textContent = pg.content;
+        }
+
+        if (pg.visible !== false) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const targetId = pg.builtIn ? pg.id : `custom-${pg.id}`;
+          btn.dataset.go = targetId;
+          if (pg.id === "cart") {
+            btn.innerHTML = `${pg.title || "السلة"} (<span id="cnt">${cart.reduce((s, i) => s + i.qty, 0)}</span>)`;
+          } else {
+            btn.textContent = pg.title || pg.id;
+          }
+          nav.appendChild(btn);
+        }
+      });
+
+      go(currentPage);
     }
 
     async function load() {
@@ -129,9 +184,21 @@
         const res = await fetch("/api/db", { cache: "no-store" });
         if (!res.ok) return;
         db = await res.json();
-        document.getElementById("sname").textContent = db.settings?.storeName || "شوبوكس";
-        document.getElementById("hero").textContent = db.settings?.heroTitle || "تسوق أكثر وبسعر أقل";
-        document.getElementById("bar").style.background = db.settings?.barColor || "#d32f2f";
+        const s = db.settings || {};
+        document.getElementById("sname").textContent = s.storeName || "شوبوكس";
+        document.getElementById("bar").style.background = s.barColor || "#d32f2f";
+
+        const heroBox = document.getElementById("hero-box");
+        heroBox.style.backgroundColor = s.heroBgColor || "#ffffff";
+        heroBox.style.color = s.heroTextColor || "#222222";
+        heroBox.style.backgroundImage = s.heroBgImage ? `linear-gradient(rgba(0,0,0,0.35),rgba(0,0,0,0.35)),url("${s.heroBgImage}")` : "none";
+        if (s.heroBgImage) heroBox.style.color = "#ffffff";
+
+        document.getElementById("hero").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
+        document.getElementById("hero-sub").textContent = s.heroSubtitle || "";
+        document.getElementById("hero-btn").textContent = s.heroButtonText || "تسوق الآن";
+
+        renderPagesAndNav();
         renderProducts();
         renderMessages();
       } catch (_) {}
@@ -182,7 +249,8 @@
     }
 
     function updateCartBadge() {
-      document.getElementById("cnt").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      const el = document.getElementById("cnt");
+      if (el) el.textContent = String(cart.reduce((s, i) => s + i.qty, 0));
     }
 
     function add(id, btn) {
@@ -343,7 +411,14 @@
   </script>
 </body>
 </html>
- 
+
+   
+
+
+    
+  
+
+   
     
 
   
