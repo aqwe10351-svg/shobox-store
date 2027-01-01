@@ -5,119 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شوبوكس</title>
   <style>
-    :root {
-      --bar: #d32f2f;
-      --hero-bg: #ffffff;
-      --hero-text: #111827;
-      --border: #e5e7eb;
-    }
+    :root { --bar: #d32f2f; --hero-bg: #ffffff; --hero-text: #111827; --border: #e5e7eb; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #111827; }
-
-    header {
-      background: var(--bar);
-      color: #fff;
-      padding: 14px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .brand { font-size: 20px; font-weight: 800; white-space: nowrap; }
-    .nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .nav button {
-      background: transparent;
-      color: #fff;
-      border: 0;
-      padding: 4px 0;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      opacity: .92;
-    }
-    .nav button:hover,
-    .nav button.active { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
-
-    .hero {
-      display: none;
-      background: var(--hero-bg);
-      color: var(--hero-text);
-      min-height: calc(100vh - 58px);
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 40px 20px;
-      background-size: cover;
-      background-position: center;
-      position: relative;
-      overflow: hidden;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111827; }
+    header { background: var(--bar); color: #fff; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; position: sticky; top: 0; z-index: 20; }
+    .brand { font-size: 20px; font-weight: 800; }
+    .nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav button { background: transparent; color: #fff; border: 0; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .nav button.active { text-decoration: underline; text-underline-offset: 6px; }
+    .hero { display: none; min-height: calc(100vh - 58px); background: var(--hero-bg); color: var(--hero-text); align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 36px 20px; background-size: cover; background-position: center; }
     .hero.active { display: flex; }
-    .hero h1 { margin: 0 0 22px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 800; }
-    .hero .cta {
-      background: var(--bar);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 12px 26px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 72px; position: relative; }
+    .hero h1 { margin: 0 0 20px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; }
+    .hero .cta { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 12px 24px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    main { max-width: 1140px; margin: 0 auto; padding: 26px 20px 70px; }
     .view { display: none; }
     .view.active { display: block; }
-    .section-title { font-size: 23px; font-weight: 800; margin: 0 0 16px; }
-    .box { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fff; margin-bottom: 18px; }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
-    .prod {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.03);
-    }
-    .prod-img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #f3f4f6;
-      display: block;
-    }
-    .prod-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .price { font-size: 17px; font-weight: 800; color: var(--bar); }
-    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; font-weight: 700; }
-    .badge.out { background: #fef2f2; color: #b91c1c; }
-
-    input, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      font-size: 14px;
-      font-family: inherit;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .prod { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+    .prod img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; background: #f3f4f6; }
+    .price { font-weight: 800; color: var(--bar); }
+    .box { border: 1px solid var(--border); border-radius: 10px; padding: 18px; background: #fff; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 10px; font-family: inherit; }
     button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
-    button.dark { background: #111827; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
-    button.ghost { background: #fff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
-
-    .msg-box { height: 340px; overflow-y: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .msg { padding: 9px 12px; border-radius: 10px; max-width: 82%; white-space: pre-wrap; }
+    button.dark { background: #111827; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    .msg-box { height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 8px 12px; border-radius: 10px; max-width: 82%; white-space: pre-wrap; }
     .msg.admin { background: #fee2e2; align-self: flex-start; }
     .msg.customer { background: #e5e7eb; align-self: flex-end; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
   </style>
 </head>
 <body>
@@ -139,37 +53,36 @@
 
   <main>
     <section id="view-products" class="view">
-      <h2 class="section-title" id="productsHeading" data-layout-key="productsHeading">المنتجات</h2>
+      <h2 id="productsHeading" data-layout-key="productsHeading">المنتجات</h2>
       <div id="productsGrid" class="grid"></div>
     </section>
 
     <section id="view-page" class="view">
       <div class="box" id="customPageBox" data-layout-key="pageBox">
-        <h2 class="section-title" id="pageTitle" data-layout-key="pageTitle"></h2>
-        <div id="pageContent" data-layout-key="pageContent" style="white-space:pre-wrap;line-height:1.9;"></div>
+        <h2 id="pageTitle" data-layout-key="pageTitle"></h2>
+        <div id="pageContent" data-layout-key="pageContent" style="white-space:pre-wrap;"></div>
       </div>
     </section>
 
     <section id="view-cart" class="view">
-      <h2 class="section-title">سلة المشتريات</h2>
+      <h2>السلة</h2>
       <div class="box">
         <div id="cartItems"></div>
-        <div id="cartTotal" style="font-size:18px;font-weight:800;margin:14px 0;"></div>
-        <input id="custName" placeholder="الاسم الكامل" />
+        <div id="cartTotal" style="font-weight:800;margin:12px 0;"></div>
+        <input id="custName" placeholder="الاسم" />
         <input id="custPhone" placeholder="رقم الهاتف" />
         <button class="primary" onclick="checkout()">إتمام الطلب</button>
-        <div id="orderMsg" style="margin-top:10px;font-weight:700;"></div>
+        <div id="orderMsg" style="margin-top:8px;font-weight:700;"></div>
       </div>
     </section>
 
     <section id="view-chat" class="view">
-      <h2 class="section-title">الدردشة المباشرة</h2>
+      <h2>الدردشة</h2>
       <div class="box">
-        <div style="font-size:13px;color:#6b7280;margin-bottom:8px;">معرّف محادثتك: <strong id="myChatIdLabel"></strong></div>
         <div id="chatBox" class="msg-box"></div>
         <div style="display:flex;gap:8px;">
-          <input id="chatInput" style="margin:0;" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendCustomerMsg()" />
-          <button class="primary" onclick="sendCustomerMsg()">إرسال</button>
+          <input id="chatInput" style="margin:0;" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendMsg()" />
+          <button class="primary" onclick="sendMsg()">إرسال</button>
         </div>
       </div>
     </section>
@@ -177,44 +90,34 @@
 
   <script>
     const CHAT_KEY = "shobox_chat_id";
-    let chatId = localStorage.getItem(CHAT_KEY);
-    if (!chatId) {
-      chatId = "cust_" + Math.random().toString(36).slice(2, 10);
-      localStorage.setItem(CHAT_KEY, chatId);
-    }
-    document.getElementById("myChatIdLabel").textContent = chatId;
+    let chatId = localStorage.getItem(CHAT_KEY) || ("cust_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem(CHAT_KEY, chatId);
 
-    let store = { settings: {}, layout: {}, products: [], pages: [], discounts: [], chats: {} };
+    let store = { settings: {}, layout: {}, products: [], pages: [], chats: {} };
     let cart = JSON.parse(localStorage.getItem("shobox_cart") || "[]");
-    let currentView = "home";
-    let activePageIdx = 0;
+    let currentView = "home", activePageIdx = 0;
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    function switchView(view, idx = 0) {
-      currentView = view;
-      activePageIdx = idx;
-      const isHome = view === "home";
-      document.getElementById("view-home").classList.toggle("active", isHome);
-      document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
-      if (!isHome) document.getElementById("view-" + view).classList.add("active");
-      document.querySelectorAll("header .nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      if (view === "page") renderPage();
-      if (view === "cart") renderCart();
-      if (view === "chat") renderChat();
-      applyCustomerLayout(store);
+    function applyLayout(layout) {
+      const map = layout || {};
+      document.querySelectorAll("[data-layout-key]").forEach(el => {
+        const pos = map[el.dataset.layoutKey];
+        el.style.transform = pos ? `translate(${Number(pos.x || 0)}px, ${Number(pos.y || 0)}px)` : "";
+      });
     }
 
-    function applyCustomerLayout(dbData) {
-      const layout = (dbData && dbData.layout) || {};
-      document.querySelectorAll("[data-layout-key]").forEach((el) => {
-        const pos = layout[el.dataset.layoutKey];
-        if (!pos) {
-          el.style.transform = "";
-          return;
-        }
-        el.style.transform = `translate(${Number(pos.x || 0)}px, ${Number(pos.y || 0)}px)`;
-      });
+    function switchView(v, idx = 0) {
+      currentView = v; activePageIdx = idx;
+      const isHome = v === "home";
+      document.getElementById("view-home").classList.toggle("active", isHome);
+      document.querySelectorAll("main .view").forEach(el => el.classList.remove("active"));
+      if (!isHome) document.getElementById("view-" + v).classList.add("active");
+      document.querySelectorAll("header .nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      if (v === "page") renderPage();
+      if (v === "cart") renderCart();
+      if (v === "chat") renderChat();
+      applyLayout(store.layout);
     }
 
     async function loadStore() {
@@ -226,7 +129,6 @@
         layout: raw.layout || {},
         products: Array.isArray(raw.products) ? raw.products : [],
         pages: Array.isArray(raw.pages) ? raw.pages : [],
-        discounts: Array.isArray(raw.discounts) ? raw.discounts : [],
         chats: raw.chats || {}
       };
       renderAll();
@@ -237,141 +139,87 @@
       if (s.barColor) document.documentElement.style.setProperty("--bar", s.barColor);
       if (s.heroBgColor) document.documentElement.style.setProperty("--hero-bg", s.heroBgColor);
       if (s.heroTextColor) document.documentElement.style.setProperty("--hero-text", s.heroTextColor);
-
       document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
       document.getElementById("heroTitle").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
-      const heroBtn = document.getElementById("heroBtn");
-      heroBtn.textContent = s.heroButtonText || "تسوق الآن";
-      heroBtn.style.display = s.hideHeroBtn ? "none" : "";
+      const btn = document.getElementById("heroBtn");
+      btn.textContent = s.heroButtonText || "تسوق الآن";
+      btn.style.display = s.hideHeroBtn ? "none" : "";
       document.getElementById("view-home").style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
 
       document.getElementById("dynamicNav").innerHTML = (store.pages || []).map((p, i) =>
         `<button onclick="switchView('page',${i})">${esc(p.title)}</button>`
       ).join("");
 
-      const grid = document.getElementById("productsGrid");
-      grid.innerHTML = store.products.map((p, i) => {
-        const stock = Number(p.stock ?? 0);
+      document.getElementById("productsGrid").innerHTML = (store.products || []).map((p, i) => {
         const img = p.image || p.img || p.photo || "";
-        const imgHtml = img
-          ? `<img class="prod-img" src="${esc(img)}" alt="${esc(p.name)}" />`
-          : `<div class="prod-img" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:13px;">بدون صورة</div>`;
         return `
           <div class="prod" data-layout-key="prod_${p.id ?? i}">
-            ${imgHtml}
-            <div style="font-weight:800;">${esc(p.name || p.title || "منتج")}</div>
-            <div class="prod-meta">
-              <span class="price">${Number(p.price || 0).toFixed(3)} ر.ع</span>
-              <span class="badge ${stock > 0 ? "" : "out"}">${stock > 0 ? `متوفر (${stock})` : "نفذ"}</span>
-            </div>
-            <button class="dark" ${stock <= 0 ? "disabled" : ""} onclick="addToCart(${i})">أضف إلى السلة</button>
+            ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" />` : ""}
+            <strong>${esc(p.name || p.title || "منتج")}</strong>
+            <div class="price">${Number(p.price || 0).toFixed(3)} ر.ع</div>
+            <button class="dark" onclick="addToCart(${i})">أضف إلى السلة</button>
           </div>
         `;
       }).join("");
 
-      updateCartBadge();
+      document.getElementById("cartCount").textContent = cart.reduce((a, b) => a + b.qty, 0);
       if (currentView === "page") renderPage();
       if (currentView === "cart") renderCart();
       if (currentView === "chat") renderChat();
-      applyCustomerLayout(store);
+      applyLayout(store.layout);
     }
 
     function renderPage() {
       const p = (store.pages || [])[activePageIdx];
       document.getElementById("pageTitle").textContent = p ? p.title : "";
       document.getElementById("pageContent").textContent = p ? p.content : "";
-      const box = document.getElementById("customPageBox");
-      if (p) {
-        box.style.backgroundColor = p.bgColor || "#ffffff";
-        box.style.color = p.textColor || "#111827";
-      }
     }
 
-    function addToCart(idx) {
-      const p = store.products[idx];
+    function addToCart(i) {
+      const p = store.products[i];
       if (!p) return;
-      const found = cart.find(x => x.id === p.id);
-      if (found) found.qty += 1;
-      else cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), qty: 1 });
+      const f = cart.find(x => x.id === p.id);
+      if (f) f.qty += 1; else cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), qty: 1 });
       localStorage.setItem("shobox_cart", JSON.stringify(cart));
-      updateCartBadge();
-    }
-
-    function updateCartBadge() {
-      document.getElementById("cartCount").textContent = cart.reduce((a, b) => a + b.qty, 0);
+      renderAll();
     }
 
     function renderCart() {
-      const box = document.getElementById("cartItems");
-      if (!cart.length) {
-        box.innerHTML = "السلة فارغة.";
-        document.getElementById("cartTotal").textContent = "";
-        return;
-      }
-      box.innerHTML = cart.map((item, i) => `
-        <div class="cart-row">
-          <div><strong>${esc(item.name)}</strong> × ${item.qty}</div>
-          <div>
-            <span>${(item.price * item.qty).toFixed(3)} ر.ع</span>
-            <button class="ghost" style="margin-right:8px;" onclick="removeCart(${i})">حذف</button>
-          </div>
-        </div>
-      `).join("");
-      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-      document.getElementById("cartTotal").textContent = "الإجمالي: " + total.toFixed(3) + " ر.ع";
-    }
-
-    function removeCart(i) {
-      cart.splice(i, 1);
-      localStorage.setItem("shobox_cart", JSON.stringify(cart));
-      updateCartBadge();
-      renderCart();
+      const el = document.getElementById("cartItems");
+      if (!cart.length) { el.innerHTML = "السلة فارغة."; document.getElementById("cartTotal").textContent = ""; return; }
+      el.innerHTML = cart.map(x => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${esc(x.name)} × ${x.qty}</span><strong>${(x.price * x.qty).toFixed(3)} ر.ع</strong></div>`).join("");
+      document.getElementById("cartTotal").textContent = "الإجمالي: " + cart.reduce((a, b) => a + b.price * b.qty, 0).toFixed(3) + " ر.ع";
     }
 
     async function checkout() {
       if (!cart.length) return;
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, chatId, items: cart, total })
+        body: JSON.stringify({
+          name: document.getElementById("custName").value.trim(),
+          phone: document.getElementById("custPhone").value.trim(),
+          chatId,
+          items: cart,
+          total: cart.reduce((a, b) => a + b.price * b.qty, 0)
+        })
       });
-      const el = document.getElementById("orderMsg");
-      if (res.ok) {
-        cart = [];
-        localStorage.setItem("shobox_cart", "[]");
-        updateCartBadge();
-        renderCart();
-        el.textContent = "تم إرسال طلبك بنجاح.";
-      } else {
-        el.textContent = "تعذر إرسال الطلب.";
-      }
+      if (res.ok) { cart = []; localStorage.setItem("shobox_cart", "[]"); renderAll(); document.getElementById("orderMsg").textContent = "تم إرسال الطلب."; }
     }
 
     function renderChat() {
       const msgs = ((store.chats || {})[chatId] || {}).messages || [];
       const box = document.getElementById("chatBox");
-      box.innerHTML = msgs.map(m =>
-        `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`
-      ).join("");
+      box.innerHTML = msgs.map(m => `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    async function sendCustomerMsg() {
+    async function sendMsg() {
       const inp = document.getElementById("chatInput");
       const text = inp.value.trim();
       if (!text) return;
-      const res = await fetch("/api/chat/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId, text })
-      });
-      if (res.ok) {
-        inp.value = "";
-        await loadStore();
-      }
+      const res = await fetch("/api/chat/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId, text }) });
+      if (res.ok) { inp.value = ""; await loadStore(); }
     }
 
     loadStore();
@@ -379,30 +227,6 @@
   </script>
 </body>
 </html>
-      
-    
-
- 
-
-     
-      
-    
-
-     
-  
-   
-
-
-    
-  
-
-   
-    
-
-  
-
-  
-
  
  
 
