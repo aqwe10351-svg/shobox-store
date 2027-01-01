@@ -27,7 +27,7 @@
       z-index: 40;
     }
     .brand { font-size: 20px; font-weight: 800; white-space: nowrap; }
-    .nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .nav button {
       background: transparent;
       color: #fff;
@@ -78,6 +78,8 @@
       padding: 40px 20px;
       background-size: cover;
       background-position: center;
+      position: relative;
+      overflow: hidden;
     }
     .hero h1 { margin: 0 0 22px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 800; }
     .hero .cta {
@@ -91,21 +93,56 @@
       cursor: pointer;
     }
 
-    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 80px; }
+    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 84px; position: relative; }
     .view { display: none; }
     .view.active { display: block; }
     .section-title { font-size: 23px; font-weight: 800; margin: 0 0 16px; }
     .box { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fff; margin-bottom: 18px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-    .prod { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: #fff; }
-    .price { font-size: 17px; font-weight: 800; color: var(--bar); margin-top: 8px; }
 
-    /* وضع التحديد البصري */
+    /* عرض المنتجات مطابق لواجهة العميل */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .prod {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.03);
+    }
+    .prod-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f3f4f6;
+      display: block;
+    }
+    .prod-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price { font-size: 17px; font-weight: 800; color: var(--bar); }
+    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; font-weight: 700; }
+    .badge.out { background: #fef2f2; color: #b91c1c; }
+    .fake-cart-btn {
+      width: 100%;
+      background: #111827;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* وضع التحديد والتحريك البصري */
     body.edit-mode [data-editable] {
       outline: 2px dashed rgba(211, 47, 47, .65);
       outline-offset: 3px;
-      cursor: crosshair !important;
+      cursor: grab !important;
+      touch-action: none;
     }
+    body.edit-mode [data-editable]:active { cursor: grabbing !important; }
     body.edit-mode .selected-el {
       outline: 3px solid #111827 !important;
       background-color: rgba(254, 242, 242, .65) !important;
@@ -116,17 +153,26 @@
       position: fixed;
       left: 18px;
       bottom: 18px;
-      width: min(370px, calc(100vw - 36px));
+      width: min(390px, calc(100vw - 36px));
       background: #fff;
       border: 1px solid #d1d5db;
       border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(0,0,0,.18);
+      box-shadow: 0 16px 40px rgba(0,0,0,.2);
       padding: 16px;
       z-index: 60;
       display: none;
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
     }
     #inspector.open { display: block; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .move-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .move-pad button { padding: 7px; font-weight: 800; }
     input, textarea, select {
       width: 100%;
       padding: 9px 11px;
@@ -156,15 +202,16 @@
   </style>
 </head>
 <body class="edit-mode">
-  <header id="topHeader" data-editable="header">
-    <div class="brand" id="storeTitle" data-editable="storeName">شوبوكس</div>
+  <header id="topHeader" data-editable="header" data-layout-key="header">
+    <div class="brand" id="storeTitle" data-editable="storeName" data-layout-key="storeName">شوبوكس</div>
     <nav class="nav" id="navTabs" style="display:none;">
       <button class="active" data-view="home" onclick="switchView('home')">الرئيسية</button>
       <button data-view="products" onclick="switchView('products')">المنتجات</button>
       <span id="dynamicNav" style="display:contents;"></span>
       <button data-view="chat" onclick="switchView('chat')">الدردشة</button>
       <button data-view="pagesMgr" onclick="switchView('pagesMgr')">الصفحات والطلبات</button>
-      <button id="editToggleBtn" class="pill-btn on" onclick="toggleEditMode()">وضع التحديد: مفعل</button>
+      <button id="editToggleBtn" class="pill-btn on" onclick="toggleEditMode()">تحريك وتعديل: مفعل</button>
+      <button onclick="resetLayout()">إعادة المواقع</button>
       <button onclick="saveAllDb()">حفظ الكل</button>
       <button onclick="logoutAdmin()">خروج</button>
     </nav>
@@ -179,24 +226,24 @@
     </div>
   </section>
 
-  <section class="hero view" id="view-home" data-editable="heroBg">
-    <h1 id="heroTitle" data-editable="heroTitle">تسوق أكثر وبسعر أقل</h1>
-    <button class="cta" id="heroBtn" data-editable="heroBtn" onclick="handleHeroClick()">تسوق الآن</button>
+  <section class="hero view" id="view-home" data-editable="heroBg" data-layout-key="heroBg">
+    <h1 id="heroTitle" data-editable="heroTitle" data-layout-key="heroTitle">تسوق أكثر وبسعر أقل</h1>
+    <button class="cta" id="heroBtn" data-editable="heroBtn" data-layout-key="heroBtn" onclick="handleHeroClick()">تسوق الآن</button>
   </section>
 
   <main id="mainWrap" style="display:none;">
     <section id="view-products" class="view">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <h2 class="section-title" id="productsHeading" data-editable="productsHeading">المنتجات</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 class="section-title" id="productsHeading" data-editable="productsHeading" data-layout-key="productsHeading" style="margin:0;">المنتجات</h2>
         <button class="ghost" onclick="addProductQuick()">+ إضافة منتج</button>
       </div>
       <div id="productsGrid" class="grid"></div>
     </section>
 
     <section id="view-page" class="view">
-      <div class="box" id="customPageBox" data-editable="pageBox">
-        <h2 class="section-title" id="pageTitle" data-editable="pageTitle"></h2>
-        <div id="pageContent" data-editable="pageContent" style="white-space:pre-wrap;line-height:1.9;"></div>
+      <div class="box" id="customPageBox" data-editable="pageBox" data-layout-key="pageBox">
+        <h2 class="section-title" id="pageTitle" data-editable="pageTitle" data-layout-key="pageTitle"></h2>
+        <div id="pageContent" data-editable="pageContent" data-layout-key="pageContent" style="white-space:pre-wrap;line-height:1.9;"></div>
       </div>
     </section>
 
@@ -241,32 +288,73 @@
     </section>
   </main>
 
-  <!-- لوحة تحرير العنصر المحدد -->
+  <!-- لوحة تحرير وتحريك العنصر المحدد -->
   <aside id="inspector">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <strong id="inspLabel">تحرير العنصر</strong>
       <button class="ghost" style="padding:4px 9px;" onclick="closeInspector()">إغلاق</button>
     </div>
+
     <div id="inspTextWrap">
       <label style="font-size:12px;">النص</label>
-      <textarea id="inspText" rows="3"></textarea>
+      <textarea id="inspText" rows="2"></textarea>
+    </div>
+
+    <div id="inspProdFields" style="display:none;">
+      <div class="row2">
+        <div>
+          <label style="font-size:12px;">السعر</label>
+          <input id="inspPrice" type="number" step="0.001" />
+        </div>
+        <div>
+          <label style="font-size:12px;">المخزون</label>
+          <input id="inspStock" type="number" />
+        </div>
+      </div>
+      <label style="font-size:12px;">صورة المنتج من الجهاز أو رابط</label>
+      <input id="inspProdFile" type="file" accept="image/*" onchange="handleFileUpload(this, 'product')" />
+      <input id="inspProdImg" placeholder="https://..." />
+    </div>
+
+    <label style="font-size:12px;">تحريك العنصر (فوق / تحت / يمين / يسار)</label>
+    <div class="move-pad">
+      <button class="ghost" onclick="nudgeSelected(0, -10)">↑ فوق</button>
+      <button class="ghost" onclick="nudgeSelected(0, 10)">↓ تحت</button>
+      <button class="ghost" onclick="resetSelectedOffset()">صفر</button>
+      <button class="ghost" onclick="nudgeSelected(10, 0)">→ يمين</button>
+      <button class="ghost" onclick="nudgeSelected(-10, 0)">← يسار</button>
+      <button class="ghost" onclick="nudgeSelected(0, 0)">10px</button>
     </div>
     <div class="row2">
       <div>
+        <label style="font-size:12px;">إزاحة أفقية (X)</label>
+        <input id="inspX" type="number" onchange="setSelectedOffset(Number(this.value), Number(document.getElementById('inspY').value))" />
+      </div>
+      <div>
+        <label style="font-size:12px;">إزاحة رأسية (Y)</label>
+        <input id="inspY" type="number" onchange="setSelectedOffset(Number(document.getElementById('inspX').value), Number(this.value))" />
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
         <label style="font-size:12px;">لون الخلفية</label>
-        <input id="inspBg" type="color" style="height:38px;padding:2px;" />
+        <input id="inspBg" type="color" style="height:36px;padding:2px;" />
       </div>
       <div>
         <label style="font-size:12px;">لون النص</label>
-        <input id="inspColor" type="color" style="height:38px;padding:2px;" />
+        <input id="inspColor" type="color" style="height:36px;padding:2px;" />
       </div>
     </div>
+
     <div id="inspImgWrap">
-      <label style="font-size:12px;">رابط صورة خلفية (اختياري)</label>
-      <input id="inspImg" placeholder="https://..." />
+      <label style="font-size:12px;">صورة خلفية من الجهاز أو رابط</label>
+      <input id="inspFile" type="file" accept="image/*" onchange="handleFileUpload(this, 'hero')" />
+      <input id="inspImg" placeholder="https://... أو صورة مرفوعة" />
     </div>
+
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-      <button class="primary" style="flex:1;" onclick="applyInspector()">تطبيق</button>
+      <button class="primary" style="flex:1;" onclick="applyInspector()">تطبيق وحفظ</button>
       <button class="danger" onclick="deleteSelectedElement()">حذف / إخفاء</button>
     </div>
   </aside>
@@ -276,10 +364,11 @@
     let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
     let editMode = true;
     let selectedTarget = null;
+    let dragState = null;
     let currentView = "home";
     let activePageIdx = 0;
     let activeChatId = null;
-    let db = { settings: {}, products: [], pages: [], orders: [], chats: {} };
+    let db = { settings: {}, layout: {}, products: [], pages: [], orders: [], chats: {} };
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const authHeaders = () => ({ "Content-Type": "application/json", "Authorization": "Bearer " + adminToken, "X-Admin-Token": adminToken });
@@ -313,6 +402,7 @@
       const res = await fetch("/api/admin/db", { headers: authHeaders(), cache: "no-store" });
       if (res.status === 401 || res.status === 403 || res.status === 503) { logoutAdmin(); return; }
       db = await res.json();
+      db.layout = db.layout || {};
       renderAll();
     }
 
@@ -327,7 +417,7 @@
       editMode = !editMode;
       document.body.classList.toggle("edit-mode", editMode);
       const btn = document.getElementById("editToggleBtn");
-      btn.textContent = editMode ? "وضع التحديد: مفعل" : "وضع التحديد: متوقف";
+      btn.textContent = editMode ? "تحريك وتعديل: مفعل" : "تحريك وتعديل: متوقف";
       btn.classList.toggle("on", editMode);
       if (!editMode) closeInspector();
     }
@@ -349,6 +439,14 @@
       switchView("products");
     }
 
+    function applySavedOffsets() {
+      document.querySelectorAll("[data-layout-key]").forEach(el => {
+        const key = el.dataset.layoutKey;
+        const pos = (db.layout && db.layout[key]) || { x: 0, y: 0 };
+        el.style.transform = `translate(${Number(pos.x || 0)}px, ${Number(pos.y || 0)}px)`;
+      });
+    }
+
     function renderAll() {
       const s = db.settings || {};
       if (s.barColor) document.documentElement.style.setProperty("--bar", s.barColor);
@@ -364,17 +462,29 @@
         `<button onclick="switchView('page',${i})">${esc(p.title)}</button>`
       ).join("");
 
-      document.getElementById("productsGrid").innerHTML = (db.products || []).map((p, i) => `
-        <div class="prod" data-editable="product" data-idx="${i}">
-          <div style="font-weight:800;">${esc(p.name)}</div>
-          <div class="price">${Number(p.price || 0).toFixed(3)} ر.ع</div>
-        </div>
-      `).join("");
+      document.getElementById("productsGrid").innerHTML = (db.products || []).map((p, i) => {
+        const stock = Number(p.stock ?? 0);
+        const imgHtml = p.image
+          ? `<img class="prod-img" src="${esc(p.image)}" alt="${esc(p.name)}" />`
+          : `<div class="prod-img" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:13px;">بدون صورة</div>`;
+        return `
+          <div class="prod" data-editable="product" data-idx="${i}" data-layout-key="prod_${p.id ?? i}">
+            ${imgHtml}
+            <div style="font-weight:800;">${esc(p.name)}</div>
+            <div class="prod-meta">
+              <span class="price">${Number(p.price || 0).toFixed(3)} ر.ع</span>
+              <span class="badge ${stock > 0 ? "" : "out"}">${stock > 0 ? `متوفر (${stock})` : "نفذ"}</span>
+            </div>
+            <button class="fake-cart-btn" type="button">أضف إلى السلة</button>
+          </div>
+        `;
+      }).join("");
 
       renderActivePage();
       renderPagesManager();
       renderOrders();
       renderChats();
+      applySavedOffsets();
     }
 
     function renderActivePage() {
@@ -388,8 +498,33 @@
       }
     }
 
-    /* التحديد البصري لأي عنصر */
-    document.addEventListener("click", (e) => {
+    function handleFileUpload(input, target) {
+      const file = input.files && input.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = target === "hero" ? 1400 : 800;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+
+          if (target === "hero") document.getElementById("inspImg").value = dataUrl;
+          if (target === "product") document.getElementById("inspProdImg").value = dataUrl;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* سحب وتحريك العناصر مباشرة */
+    document.addEventListener("pointerdown", (e) => {
       if (!editMode || !adminToken) return;
       if (e.target.closest("#inspector") || e.target.closest("#navTabs")) return;
       const el = e.target.closest("[data-editable]");
@@ -403,36 +538,102 @@
 
       const kind = el.dataset.editable;
       const idx = Number(el.dataset.idx ?? -1);
-      selectedTarget = { el, kind, idx };
-      openInspector(kind, idx, el);
+      const layoutKey = el.dataset.layoutKey;
+      selectedTarget = { el, kind, idx, layoutKey };
+      openInspector(kind, idx, el, layoutKey);
+
+      const cur = (db.layout && db.layout[layoutKey]) || { x: 0, y: 0 };
+      dragState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        baseX: Number(cur.x || 0),
+        baseY: Number(cur.y || 0),
+        moved: false,
+        layoutKey
+      };
     }, true);
 
-    function openInspector(kind, idx, el) {
+    document.addEventListener("pointermove", (e) => {
+      if (!dragState || !selectedTarget) return;
+      const dx = Math.round(e.clientX - dragState.startX);
+      const dy = Math.round(e.clientY - dragState.startY);
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
+      const nextX = dragState.baseX + dx;
+      const nextY = dragState.baseY + dy;
+      db.layout[dragState.layoutKey] = { x: nextX, y: nextY };
+      selectedTarget.el.style.transform = `translate(${nextX}px, ${nextY}px)`;
+      document.getElementById("inspX").value = nextX;
+      document.getElementById("inspY").value = nextY;
+    });
+
+    document.addEventListener("pointerup", () => {
+      if (!dragState) return;
+      const wasMoved = dragState.moved;
+      dragState = null;
+      if (wasMoved) saveAllDb("تم حفظ موقع العنصر");
+    });
+
+    function nudgeSelected(dx, dy) {
+      if (!selectedTarget) return;
+      const key = selectedTarget.layoutKey;
+      const cur = (db.layout && db.layout[key]) || { x: 0, y: 0 };
+      setSelectedOffset(Number(cur.x || 0) + dx, Number(cur.y || 0) + dy);
+      saveAllDb("تم تحديث موقع العنصر");
+    }
+
+    function setSelectedOffset(x, y) {
+      if (!selectedTarget) return;
+      db.layout = db.layout || {};
+      db.layout[selectedTarget.layoutKey] = { x: Number(x || 0), y: Number(y || 0) };
+      selectedTarget.el.style.transform = `translate(${Number(x || 0)}px, ${Number(y || 0)}px)`;
+      document.getElementById("inspX").value = Number(x || 0);
+      document.getElementById("inspY").value = Number(y || 0);
+    }
+
+    function resetSelectedOffset() {
+      setSelectedOffset(0, 0);
+      saveAllDb("تمت إعادة موقع العنصر");
+    }
+
+    function resetLayout() {
+      db.layout = {};
+      applySavedOffsets();
+      saveAllDb("تمت إعادة جميع المواقع");
+    }
+
+    function openInspector(kind, idx, el, layoutKey) {
       const insp = document.getElementById("inspector");
       const textWrap = document.getElementById("inspTextWrap");
+      const prodFields = document.getElementById("inspProdFields");
       const imgWrap = document.getElementById("inspImgWrap");
-      const textInput = document.getElementById("inspText");
-      const bgInput = document.getElementById("inspBg");
-      const colorInput = document.getElementById("inspColor");
-      const imgInput = document.getElementById("inspImg");
+      const pos = (db.layout && db.layout[layoutKey]) || { x: 0, y: 0 };
 
-      document.getElementById("inspLabel").textContent = "تحرير: " + kind;
+      document.getElementById("inspLabel").textContent = "تحرير وتحريك: " + kind;
       textWrap.style.display = kind === "heroBg" ? "none" : "block";
       imgWrap.style.display = kind === "heroBg" ? "block" : "none";
+      prodFields.style.display = kind === "product" && db.products[idx] ? "block" : "none";
 
       if (kind === "product" && db.products[idx]) {
-        textInput.value = db.products[idx].name || "";
+        const p = db.products[idx];
+        document.getElementById("inspText").value = p.name || "";
+        document.getElementById("inspPrice").value = p.price ?? 0;
+        document.getElementById("inspStock").value = p.stock ?? 0;
+        document.getElementById("inspProdImg").value = p.image || "";
+        document.getElementById("inspProdFile").value = "";
       } else if (kind === "pageTitle" && db.pages[activePageIdx]) {
-        textInput.value = db.pages[activePageIdx].title || "";
+        document.getElementById("inspText").value = db.pages[activePageIdx].title || "";
       } else if (kind === "pageContent" && db.pages[activePageIdx]) {
-        textInput.value = db.pages[activePageIdx].content || "";
+        document.getElementById("inspText").value = db.pages[activePageIdx].content || "";
       } else {
-        textInput.value = el.textContent.trim();
+        document.getElementById("inspText").value = el.textContent.trim();
       }
 
-      bgInput.value = "#ffffff";
-      colorInput.value = "#111827";
-      imgInput.value = (db.settings && db.settings.heroBgImage) || "";
+      document.getElementById("inspX").value = Number(pos.x || 0);
+      document.getElementById("inspY").value = Number(pos.y || 0);
+      document.getElementById("inspBg").value = "#ffffff";
+      document.getElementById("inspColor").value = "#111827";
+      document.getElementById("inspImg").value = (db.settings && db.settings.heroBgImage) || "";
+      document.getElementById("inspFile").value = "";
       insp.classList.add("open");
     }
 
@@ -456,8 +657,12 @@
       else if (kind === "heroBg") { db.settings.heroBgColor = bg; db.settings.heroBgImage = img; }
       else if (kind === "heroTitle") { db.settings.heroTitle = txt; db.settings.heroTextColor = col; }
       else if (kind === "heroBtn") { db.settings.heroButtonText = txt; db.settings.hideHeroBtn = false; }
-      else if (kind === "product" && db.products[idx]) db.products[idx].name = txt;
-      else if (kind === "pageTitle" && db.pages[activePageIdx]) db.pages[activePageIdx].title = txt;
+      else if (kind === "product" && db.products[idx]) {
+        db.products[idx].name = txt;
+        db.products[idx].price = Number(document.getElementById("inspPrice").value || 0);
+        db.products[idx].stock = Number(document.getElementById("inspStock").value || 0);
+        db.products[idx].image = document.getElementById("inspProdImg").value.trim();
+      } else if (kind === "pageTitle" && db.pages[activePageIdx]) db.pages[activePageIdx].title = txt;
       else if (kind === "pageContent" && db.pages[activePageIdx]) db.pages[activePageIdx].content = txt;
       else if (kind === "pageBox" && db.pages[activePageIdx]) { db.pages[activePageIdx].bgColor = bg; db.pages[activePageIdx].textColor = col; }
 
@@ -486,8 +691,9 @@
       const name = prompt("اسم المنتج الجديد:");
       if (!name) return;
       const price = Number(prompt("السعر:", "1") || 0);
+      const stock = Number(prompt("الكمية:", "10") || 10);
       db.products = db.products || [];
-      db.products.push({ id: Date.now(), name, price, stock: 10 });
+      db.products.push({ id: Date.now(), name, price, stock, image: "" });
       renderAll();
       saveAllDb("تمت إضافة المنتج");
     }
