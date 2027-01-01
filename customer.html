@@ -5,508 +5,223 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شوبوكس</title>
   <style>
-    * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; background: #fff; color: #222; }
-    header { background: #d32f2f; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    nav { display: flex; flex-wrap: wrap; gap: 4px; }
-    nav button { background: none; border: 0; color: #fff; font-size: 15px; cursor: pointer; padding: 6px 10px; border-radius: 6px; }
-    nav button:hover { background: rgba(255,255,255,0.18); }
-    .page { display: none; max-width: 980px; margin: 24px auto; padding: 0 16px; }
-    .page.active { display: block; }
-    .hero-box { text-align: center; padding: 80px 20px; border-radius: 12px; background-size: cover; background-position: center; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
-    .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; text-align: center; background: #fff; }
-    .btn { background: #d32f2f; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
-    .btn:disabled { background: #bbb; cursor: not-allowed; }
-    .btn.added { background: #15803d; }
-    .btn.small { padding: 5px 10px; font-size: 14px; }
-    .btn.gray { background: #4b5563; }
-    input { width: 100%; padding: 8px; margin: 6px 0; border: 1px solid #ccc; border-radius: 6px; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #eee; padding: 10px 0; flex-wrap: wrap; }
-    .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .toast { position: fixed; bottom: 20px; left: 20px; background: #15803d; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 999; }
-    .toast.show { opacity: 1; }
-    .chat-box { border: 1px solid #ddd; border-radius: 8px; height: 300px; overflow: auto; padding: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 6px; }
-    .m { padding: 8px 12px; border-radius: 8px; max-width: 80%; white-space: pre-line; }
-    .customer { background: #d32f2f; color: #fff; align-self: flex-start; }
-    .admin { background: #e5e7eb; color: #111; align-self: flex-end; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #d32f2f; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 1050px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+    .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .prod { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; padding: 8px 12px; background: #111827; color: #fff; font-weight: 600; }
+    button.sm { padding: 4px 9px; font-size: 13px; }
+    input { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; }
+    .msg-box { max-height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; background: #f8fafc; }
+    .msg { padding: 6px 9px; border-radius: 7px; margin-bottom: 6px; font-size: 14px; }
+    .msg.admin { background: #fee2e2; }
+    .msg.customer { background: #e2e8f0; }
+    .err { color: #b91c1c; font-size: 14px; }
+    .ok { color: #047857; font-size: 14px; }
   </style>
 </head>
 <body>
-  <header id="bar">
-    <strong id="sname">شوبوكس</strong>
-    <nav id="nav"></nav>
+  <header id="topBar">
+    <strong id="storeTitle">شوبوكس</strong>
+    <span id="chatIdBadge" style="font-size:13px;"></span>
   </header>
 
-  <section id="home" class="page active">
-    <div id="hero-box" class="hero-box">
-      <h1 id="hero" style="margin-top:0">تسوق أكثر وبسعر أقل</h1>
-      <p id="hero-sub" style="max-width:620px;margin:0 auto 20px"></p>
-      <button type="button" class="btn" id="hero-btn" data-go="shop">تسوق الآن</button>
+  <main>
+    <div>
+      <section class="card">
+        <h1 id="heroTitle" style="margin-top:0;">تسوق أكثر وبسعر أقل</h1>
+        <div id="productsGrid" class="grid"></div>
+      </section>
+
+      <section class="card">
+        <h3>المحادثة مع المتجر</h3>
+        <div id="chatBox" class="msg-box"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatText" placeholder="اكتب رسالتك..." style="margin:0;" />
+          <button onclick="sendChat()">إرسال</button>
+        </div>
+      </section>
     </div>
-  </section>
 
-  <section id="shop" class="page">
-    <h2>المنتجات</h2>
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <section id="gaming" class="page" style="text-align:center;padding:80px 10px">
-    <h2 id="gaming-title">جيمنج</h2>
-    <p id="gaming-body">حسابات البلايستيشن ومنتجات الجيمنج — قيد الإنشاء قريباً...</p>
-  </section>
-
-  <section id="cart" class="page">
-    <h2>السلة</h2>
-    <div id="items"></div>
-    <p>المجموع: <strong id="total">0.000</strong> ر.ع</p>
-    <input id="code" placeholder="كود الخصم" />
-    <button type="button" class="btn" id="apply-btn">تطبيق</button>
-    <h3>بياناتك (إلزامي)</h3>
-    <input id="name" placeholder="الاسم" />
-    <input id="phone" placeholder="رقم الهاتف (مثال: 91234567)" />
-    <input id="email" placeholder="البريد الإلكتروني" />
-    <button type="button" class="btn" style="width:100%" id="order-btn">تنفيذ الطلب</button>
-  </section>
-
-  <section id="chat-page" class="page">
-    <h2>الدردشة</h2>
-    <div class="chat-box" id="chat-box"></div>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <input id="msg" placeholder="اكتب رسالتك..." style="margin:0" />
-      <button type="button" class="btn" id="send-btn">إرسال</button>
+    <div>
+      <section class="card">
+        <h3 style="margin-top:0;">السلة وإتمام الطلب</h3>
+        <div id="cartList"></div>
+        <hr />
+        <input id="custName" placeholder="الاسم الكامل" />
+        <input id="custPhone" placeholder="رقم الهاتف العُماني (+968)" />
+        <input id="custEmail" type="email" placeholder="البريد الإلكتروني" />
+        <input id="discCode" placeholder="كود الخصم (اختياري)" />
+        <button style="width:100%;" onclick="submitOrder()">تأكيد الطلب</button>
+        <div id="orderFeedback" style="margin-top:8px;"></div>
+      </section>
     </div>
-  </section>
-
-  <div id="custom-pages"></div>
-
-  <div id="toast" class="toast">تم الإضافة إلى السلة</div>
+  </main>
 
   <script>
-    let db = { settings: {}, pages: [], products: [], discounts: [], orders: [], messages: [], customers: [] };
+    const CHAT_KEY = "shobox_chat_id";
+    let chatId = localStorage.getItem(CHAT_KEY);
+    if (!chatId) {
+      chatId = "c_" + crypto.randomUUID().slice(0, 8);
+      localStorage.setItem(CHAT_KEY, chatId);
+    }
+    document.getElementById("chatIdBadge").textContent = "معرّفك: " + chatId;
+
+    let pubDb = { settings: {}, products: [], discounts: [], pages: [] };
     let cart = [];
-    let disc = 0;
-    let toastTimer = null;
-    let currentPage = "home";
 
-    const DEFAULT_PAGES = [
-      { id: "home", title: "الرئيسية", visible: true, builtIn: true, content: "" },
-      { id: "shop", title: "المنتجات", visible: true, builtIn: true, content: "" },
-      { id: "gaming", title: "جيمنج", visible: true, builtIn: true, content: "حسابات البلايستيشن ومنتجات الجيمنج — قيد الإنشاء قريباً..." },
-      { id: "cart", title: "السلة", visible: true, builtIn: true, content: "" },
-      { id: "chat-page", title: "الدردشة", visible: true, builtIn: true, content: "" }
-    ];
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    function showToast(text) {
-      const el = document.getElementById("toast");
-      el.textContent = text;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
-    }
+    async function loadStore() {
+      const [dbRes, chatRes] = await Promise.all([
+        fetch("/api/db", { cache: "no-store" }),
+        fetch("/api/chat?chatId=" + encodeURIComponent(chatId), { cache: "no-store" })
+      ]);
+      pubDb = await dbRes.json();
+      const chatData = await chatRes.json();
 
-    function getChatId() {
-      let id = localStorage.getItem("shobox_chat_id");
-      if (!id) {
-        id = "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
-        localStorage.setItem("shobox_chat_id", id);
-      }
-      return id;
-    }
-    const chatId = getChatId();
+      const s = pubDb.settings || {};
+      document.getElementById("topBar").style.background = s.barColor || "#d32f2f";
+      document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
+      document.getElementById("heroTitle").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
 
-    function normalizeOmanPhone(raw) {
-      let digits = String(raw || "").replace(/[^\d+]/g, "");
-      if (digits.startsWith("+")) digits = digits.slice(1);
-      if (digits.startsWith("00968")) digits = digits.slice(5);
-      else if (digits.startsWith("968") && digits.length === 11) digits = digits.slice(3);
-
-      if (!/^[792]\d{7}$/.test(digits)) return null;
-      if (/^(\d)\1{7}$/.test(digits)) return null;
-      if (digits === "12345678" || digits === "87654321") return null;
-
-      return "+968" + digits;
-    }
-
-    function normalizeEmail(raw) {
-      return String(raw || "").trim().toLowerCase();
-    }
-
-    function normalizeName(raw) {
-      return String(raw || "").trim().replace(/\s+/g, " ").toLowerCase();
-    }
-
-    function isValidEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-    }
-
-    function ensureCustomersFromOrders() {
-      db.customers = Array.isArray(db.customers) ? db.customers : [];
-      const known = new Set(db.customers.map(c => c.chatId));
-      (db.orders || []).forEach(o => {
-        if (o.chatId && !known.has(o.chatId)) {
-          db.customers.push({
-            chatId: o.chatId,
-            name: o.name || "",
-            nameNorm: normalizeName(o.name || ""),
-            phone: o.phone || "",
-            email: normalizeEmail(o.email || "")
-          });
-          known.add(o.chatId);
-        }
-      });
-    }
-
-    function checkCustomerOwnership(nameVal, cleanPhone, cleanEmail) {
-      ensureCustomersFromOrders();
-      const nameNorm = normalizeName(nameVal);
-      const existingByOwner = db.customers.find(c => c.chatId === chatId);
-
-      for (const c of db.customers) {
-        if (c.chatId === chatId) continue;
-        if (c.email && c.email === cleanEmail) {
-          return "هذا البريد الإلكتروني مسجل مسبقاً لعميل آخر.";
-        }
-        if (c.phone && c.phone === cleanPhone) {
-          return "رقم الهاتف هذا مسجل مسبقاً لعميل آخر.";
-        }
-        if (c.nameNorm && c.nameNorm === nameNorm) {
-          return "هذا الاسم مسجل مسبقاً لعميل آخر.";
-        }
+      if (chatData.customer) {
+        const nameEl = document.getElementById("custName");
+        const phoneEl = document.getElementById("custPhone");
+        const emailEl = document.getElementById("custEmail");
+        if (!nameEl.value) nameEl.value = chatData.customer.name || "";
+        if (!phoneEl.value) phoneEl.value = chatData.customer.phone || "";
+        if (!emailEl.value) emailEl.value = chatData.customer.email || "";
       }
 
-      if (existingByOwner) {
-        if (existingByOwner.email && existingByOwner.email !== cleanEmail) {
-          return "يجب استخدام نفس البريد الإلكتروني المحفوظ من طلبك الأول.";
-        }
-        if (existingByOwner.phone && existingByOwner.phone !== cleanPhone) {
-          return "يجب استخدام نفس رقم الهاتف المحفوظ من طلبك الأول.";
-        }
-        if (existingByOwner.nameNorm && existingByOwner.nameNorm !== nameNorm) {
-          return "يجب استخدام نفس الاسم المحفوظ من طلبك الأول.";
-        }
-      }
-
-      return null;
-    }
-
-    function go(id) {
-      currentPage = id;
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      const el = document.getElementById(id);
-      if (el) el.classList.add("active");
-    }
-
-    function renderPagesAndNav() {
-      const pages = Array.isArray(db.pages) && db.pages.length ? db.pages : DEFAULT_PAGES;
-      const nav = document.getElementById("nav");
-      nav.replaceChildren();
-
-      const customWrap = document.getElementById("custom-pages");
-      customWrap.replaceChildren();
-
-      pages.forEach(pg => {
-        if (!pg.builtIn) {
-          const sec = document.createElement("section");
-          sec.id = `custom-${pg.id}`;
-          sec.className = "page";
-          const h2 = document.createElement("h2");
-          h2.textContent = pg.title;
-          const p = document.createElement("p");
-          p.style.whiteSpace = "pre-line";
-          p.textContent = pg.content || "";
-          sec.append(h2, p);
-          customWrap.appendChild(sec);
-        }
-
-        if (pg.id === "gaming" && pg.content) {
-          document.getElementById("gaming-title").textContent = pg.title || "جيمنج";
-          document.getElementById("gaming-body").textContent = pg.content;
-        }
-
-        if (pg.visible !== false) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          const targetId = pg.builtIn ? pg.id : `custom-${pg.id}`;
-          btn.dataset.go = targetId;
-          if (pg.id === "cart") {
-            btn.innerHTML = `${pg.title || "السلة"} (<span id="cnt">${cart.reduce((s, i) => s + i.qty, 0)}</span>)`;
-          } else {
-            btn.textContent = pg.title || pg.id;
-          }
-          nav.appendChild(btn);
-        }
-      });
-
-      go(currentPage);
-    }
-
-    async function load() {
-      try {
-        const res = await fetch("/api/db", { cache: "no-store" });
-        if (!res.ok) return;
-        db = await res.json();
-        ensureCustomersFromOrders();
-
-        const me = db.customers.find(c => c.chatId === chatId);
-        if (me) {
-          const nameEl = document.getElementById("name");
-          const phoneEl = document.getElementById("phone");
-          const emailEl = document.getElementById("email");
-          if (nameEl && !nameEl.value && document.activeElement !== nameEl) nameEl.value = me.name || "";
-          if (phoneEl && !phoneEl.value && document.activeElement !== phoneEl) phoneEl.value = me.phone || "";
-          if (emailEl && !emailEl.value && document.activeElement !== emailEl) emailEl.value = me.email || "";
-        }
-
-        const s = db.settings || {};
-        document.getElementById("sname").textContent = s.storeName || "شوبوكس";
-        document.getElementById("bar").style.background = s.barColor || "#d32f2f";
-
-        const heroBox = document.getElementById("hero-box");
-        heroBox.style.backgroundColor = s.heroBgColor || "#ffffff";
-        heroBox.style.color = s.heroTextColor || "#222222";
-        heroBox.style.backgroundImage = s.heroBgImage ? `linear-gradient(rgba(0,0,0,0.35),rgba(0,0,0,0.35)),url("${s.heroBgImage}")` : "none";
-        if (s.heroBgImage) heroBox.style.color = "#ffffff";
-
-        document.getElementById("hero").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
-        document.getElementById("hero-sub").textContent = s.heroSubtitle || "";
-        document.getElementById("hero-btn").textContent = s.heroButtonText || "تسوق الآن";
-
-        renderPagesAndNav();
-        renderProducts();
-        renderMessages();
-      } catch (_) {}
-    }
-
-    async function save() {
-      await fetch("/api/db", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(db)
-      });
-      await load();
+      renderProducts();
+      renderCart();
+      renderChat(chatData.messages || []);
     }
 
     function renderProducts() {
-      const grid = document.getElementById("grid");
-      grid.replaceChildren();
-      (db.products || []).forEach(p => {
-        const card = document.createElement("div");
-        card.className = "card";
-        const h3 = document.createElement("h3");
-        h3.textContent = p.name;
-        const price = document.createElement("p");
-        price.textContent = `${Number(p.price).toFixed(3)} ر.ع`;
-        const stock = document.createElement("p");
-        stock.textContent = p.stock > 0 ? `متوفر: ${p.stock}` : "نفد";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn";
-        btn.textContent = "أضف للسلة";
-        btn.disabled = Number(p.stock) <= 0;
-        btn.addEventListener("click", () => add(p.id, btn));
-        card.append(h3, price, stock, btn);
-        grid.appendChild(card);
-      });
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = (pubDb.products || []).map(p => {
+        const stock = Number(p.stock || 0);
+        return `<div class="prod">
+          <strong>${esc(p.name)}</strong>
+          <div>${Number(p.price).toFixed(3)} ر.ع</div>
+          <div style="font-size:13px;color:#64748b;margin:4px 0 8px;">المتوفر: ${stock}</div>
+          <button ${stock <= 0 ? "disabled" : ""} onclick="addToCart(${p.id})">${stock > 0 ? "أضف للسلة" : "نفذت الكمية"}</button>
+        </div>`;
+      }).join("");
     }
 
-    function renderMessages() {
-      const box = document.getElementById("chat-box");
-      box.replaceChildren();
-      const mine = (db.messages || []).filter(m => m.chatId === chatId);
-      mine.forEach(m => {
-        const div = document.createElement("div");
-        div.className = `m ${m.sender === "admin" ? "admin" : "customer"}`;
-        div.textContent = m.text;
-        box.appendChild(div);
-      });
-    }
-
-    function updateCartBadge() {
-      const el = document.getElementById("cnt");
-      if (el) el.textContent = String(cart.reduce((s, i) => s + i.qty, 0));
-    }
-
-    function add(id, btn) {
-      const p = (db.products || []).find(x => x.id === id);
-      if (!p) return;
-      const e = cart.find(x => x.id === id);
-      const currentQty = e ? e.qty : 0;
-      if (currentQty >= Number(p.stock)) {
-        return showToast("وصلت للحد المتوفر في المخزون");
+    function addToCart(id) {
+      const prod = (pubDb.products || []).find(p => p.id === id);
+      if (!prod || Number(prod.stock) <= 0) return;
+      const item = cart.find(i => i.id === id);
+      if (item) {
+        if (item.qty < Number(prod.stock)) item.qty++;
+      } else {
+        cart.push({ id, qty: 1 });
       }
-      if (e) e.qty += 1;
-      else cart.push({ id: p.id, name: p.name, price: Number(p.price), qty: 1, maxStock: Number(p.stock) });
-      updateCartBadge();
       renderCart();
-      showToast("تم الإضافة إلى السلة");
-      if (btn) {
-        const oldText = btn.textContent;
-        btn.textContent = "تم الإضافة ✓";
-        btn.classList.add("added");
-        setTimeout(() => {
-          btn.textContent = oldText;
-          btn.classList.remove("added");
-        }, 1200);
-      }
     }
 
     function changeQty(id, delta) {
-      const idx = cart.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const item = cart[idx];
-      const p = (db.products || []).find(x => x.id === id);
-      const maxStock = p ? Number(p.stock) : Number(item.maxStock || 999);
-      const nextQty = item.qty + delta;
-      if (nextQty > maxStock) {
-        return showToast("لا توجد كمية إضافية متوفرة");
-      }
-      if (nextQty <= 0) cart.splice(idx, 1);
-      else item.qty = nextQty;
-      updateCartBadge();
-      renderCart();
-    }
-
-    function removeItem(id) {
-      cart = cart.filter(x => x.id !== id);
-      updateCartBadge();
+      const prod = (pubDb.products || []).find(p => p.id === id);
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      else if (prod && item.qty > Number(prod.stock)) item.qty = Number(prod.stock);
       renderCart();
     }
 
     function renderCart() {
-      const itemsEl = document.getElementById("items");
-      itemsEl.replaceChildren();
-      let sum = 0;
-      if (!cart.length) {
-        itemsEl.textContent = "السلة فارغة";
-      }
-      cart.forEach(i => {
-        const line = i.price * i.qty;
-        sum += line;
-        const row = document.createElement("div");
-        row.className = "cart-row";
-
-        const info = document.createElement("div");
-        info.textContent = `${i.name} — ${line.toFixed(3)} ر.ع`;
-
-        const controls = document.createElement("div");
-        controls.className = "qty-controls";
-
-        const plusBtn = document.createElement("button");
-        plusBtn.type = "button";
-        plusBtn.className = "btn small";
-        plusBtn.textContent = "+";
-        plusBtn.addEventListener("click", () => changeQty(i.id, 1));
-
-        const qtySpan = document.createElement("span");
-        qtySpan.textContent = String(i.qty);
-
-        const minusBtn = document.createElement("button");
-        minusBtn.type = "button";
-        minusBtn.className = "btn small gray";
-        minusBtn.textContent = "-";
-        minusBtn.addEventListener("click", () => changeQty(i.id, -1));
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn small gray";
-        delBtn.textContent = "حذف";
-        delBtn.addEventListener("click", () => removeItem(i.id));
-
-        controls.append(plusBtn, qtySpan, minusBtn, delBtn);
-        row.append(info, controls);
-        itemsEl.appendChild(row);
-      });
-      document.getElementById("total").textContent = Math.max(0, sum - disc).toFixed(3);
+      const el = document.getElementById("cartList");
+      if (!cart.length) { el.textContent = "السلة فارغة."; return; }
+      let subtotal = 0;
+      el.innerHTML = cart.map(i => {
+        const p = (pubDb.products || []).find(x => x.id === i.id);
+        if (!p) return "";
+        subtotal += Number(p.price) * i.qty;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span>${esc(p.name)} (${(p.price * i.qty).toFixed(3)})</span>
+          <div>
+            <button class="sm" onclick="changeQty(${i.id},-1)">-</button>
+            <span style="margin:0 6px;">${i.qty}</span>
+            <button class="sm" onclick="changeQty(${i.id},1)">+</button>
+          </div>
+        </div>`;
+      }).join("") + `<div style="font-weight:700;margin-top:8px;">المجموع: ${subtotal.toFixed(3)} ر.ع</div>`;
     }
 
-    document.getElementById("apply-btn").addEventListener("click", () => {
-      const val = document.getElementById("code").value.trim().toLowerCase();
-      const f = (db.discounts || []).find(d => String(d.code).toLowerCase() === val);
-      disc = f ? Number(f.amount) : 0;
-      alert(f ? "تم الخصم" : "كود غير صحيح");
-      renderCart();
-    });
+    function renderChat(msgs) {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = msgs.map(m => `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}"><strong>${m.sender === "admin" ? "المتجر" : "أنت"}:</strong> ${esc(m.text)}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
 
-    document.getElementById("order-btn").addEventListener("click", async () => {
-      const name = document.getElementById("name");
-      const phone = document.getElementById("phone");
-      const email = document.getElementById("email");
-
-      const cleanName = name.value.trim().replace(/\s+/g, " ");
-      const cleanPhone = normalizeOmanPhone(phone.value);
-      const cleanEmail = normalizeEmail(email.value);
-
-      if (!cart.length || !cleanName || !cleanPhone || !isValidEmail(cleanEmail)) {
-        return alert("أكمل السلة والبيانات، وأدخل بريد إلكتروني صحيح ورقم هاتف عُماني صحيح (مثال: 91234567)");
-      }
-
-      const conflict = checkCustomerOwnership(cleanName, cleanPhone, cleanEmail);
-      if (conflict) {
-        return alert(conflict);
-      }
-
-      const tot = Math.max(0, cart.reduce((s, i) => s + i.price * i.qty, 0) - disc).toFixed(3);
-      const num = (db.orders?.length || 0) + 101;
-      db.orders = db.orders || [];
-      db.messages = db.messages || [];
-      db.customers = db.customers || [];
-
-      if (!db.customers.some(c => c.chatId === chatId)) {
-        db.customers.push({
-          chatId,
-          name: cleanName,
-          nameNorm: normalizeName(cleanName),
-          phone: cleanPhone,
-          email: cleanEmail
-        });
-      }
-
-      db.orders.push({ num, chatId, name: cleanName, phone: cleanPhone, email: cleanEmail, total: tot, status: "قيد التنفيذ" });
-      db.messages.push({
-        chatId,
-        sender: "customer",
-        text: `طلب #${num} - ${cleanName} (${cleanPhone})\n` + cart.map(i => `- ${i.name} ×${i.qty}`).join("\n") + `\nالإجمالي: ${tot} ر.ع`
+    async function sendChat() {
+      const input = document.getElementById("chatText");
+      const text = input.value.trim();
+      if (!text) return;
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chatId, text })
       });
-      if (db.settings?.autoEnabled && db.settings?.autoText) {
-        db.messages.push({ chatId, sender: "admin", text: db.settings.autoText });
-      }
-      for (const i of cart) {
-        const p = (db.products || []).find(x => x.id === i.id);
-        if (p) p.stock = Math.max(0, Number(p.stock) - i.qty);
+      if (res.ok) { input.value = ""; await loadStore(); }
+    }
+
+    async function submitOrder() {
+      const fb = document.getElementById("orderFeedback");
+      fb.innerHTML = "";
+      const payload = {
+        chatId,
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        email: document.getElementById("custEmail").value.trim(),
+        discountCode: document.getElementById("discCode").value.trim(),
+        items: cart
+      };
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        fb.innerHTML = `<span class="err">${esc(data.error || "تعذر إتمام الطلب")}</span>`;
+        return;
       }
       cart = [];
-      disc = 0;
-      updateCartBadge();
-      renderCart();
-      await save();
-      go("chat-page");
-    });
-
-    async function send() {
-      const msg = document.getElementById("msg");
-      if (!msg.value.trim()) return;
-      db.messages = db.messages || [];
-      db.messages.push({ chatId, sender: "customer", text: msg.value.trim() });
-      msg.value = "";
-      await save();
+      fb.innerHTML = `<span class="ok">تم تأكيد الطلب #${esc(data.orderNum)}</span>`;
+      await loadStore();
     }
 
-    document.getElementById("send-btn").addEventListener("click", send);
-
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-go], [onclick]");
-      if (!b) return;
-      const id = b.dataset.go || (b.getAttribute("onclick") || "").match(/go\(['"]([^'"]+)['"]\)/)?.[1];
-      if (id && typeof go === "function") go(id);
-    });
-
-    renderCart();
-    setInterval(load, 2000);
-    load();
+    loadStore();
+    setInterval(loadStore, 15000);
   </script>
 </body>
 </html>
+
+ 
+
+ 
+ 
+           
+ 
+       
+  
+
+  
+ 
+
+   
+
+
+ 
    
    
     
