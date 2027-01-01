@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة شوبوكس</title>
+  <title>لوحة شوبوكس الكاملة</title>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body { margin: 0; background: #f3f4f6; color: #111; }
-    header { background: #111827; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .box { background: #fff; margin: 14px auto; max-width: 980px; padding: 16px; border-radius: 8px; }
-    input, select { padding: 7px; margin: 4px; border: 1px solid #ccc; border-radius: 6px; }
+    header { background: #111827; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .box { background: #fff; margin: 14px auto; max-width: 1060px; padding: 16px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    input, select, textarea { padding: 8px; margin: 4px 0; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
+    textarea { width: 100%; min-height: 76px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: center; }
     .btn { background: #d32f2f; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
     .btn.secondary { background: #374151; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: right; }
+    .btn.green { background: #15803d; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: right; font-size: 14px; }
+    .page-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-top: 8px; background: #fafafa; }
     .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 12px; }
     .chat-list { border: 1px solid #ddd; border-radius: 8px; background: #fafafa; max-height: 300px; overflow: auto; }
     .chat-item { padding: 10px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 14px; }
@@ -23,83 +27,194 @@
     .m { padding: 8px 12px; border-radius: 8px; max-width: 80%; white-space: pre-line; }
     .customer { background: #fee2e2; align-self: flex-start; }
     .admin { background: #dbeafe; align-self: flex-end; }
+    #lock-screen { position: fixed; inset: 0; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .lock-card { background: #1f2937; padding: 24px; border-radius: 12px; width: 100%; max-width: 360px; text-align: center; }
+    #app.hidden { display: none; }
     @media (max-width: 720px) { .chat-layout { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <header>
-    <strong>لوحة صاحب المتجر</strong>
-    <a href="customer.html" target="_blank" style="color:#fff">نسخة العميل</a>
-  </header>
-
-  <div class="box">
-    <h3>الإعدادات والرد التلقائي</h3>
-    <input id="sname" placeholder="اسم المتجر" />
-    <input id="hero" placeholder="العنوان الرئيسي" />
-    <input id="color" type="color" value="#d32f2f" />
-    <br />
-    <label><input type="checkbox" id="auto-on" /> تفعيل الرد التلقائي عند الطلب</label>
-    <input id="auto-text" placeholder="نص الرد التلقائي" style="width:320px" />
-    <button type="button" class="btn" id="save-settings">حفظ الإعدادات</button>
+  <div id="lock-screen">
+    <div class="lock-card">
+      <h2>قفل لوحة التحكم</h2>
+      <p style="color:#d1d5db;font-size:14px">أدخل رمز الدخول للوصول إلى صلاحيات المتجر</p>
+      <input id="pin-input" type="password" placeholder="رمز اللوحة" style="width:100%;text-align:center" />
+      <button type="button" class="btn" style="width:100%;margin-top:8px" id="unlock-btn">دخول</button>
+      <p id="lock-msg" style="color:#fca5a5;font-size:13px;min-height:18px"></p>
+    </div>
   </div>
 
-  <div class="box">
-    <h3>إضافة منتج</h3>
-    <input id="pname" placeholder="اسم المنتج" />
-    <input id="pprice" type="number" step="0.001" placeholder="السعر ر.ع" />
-    <input id="pstock" type="number" placeholder="الكمية" />
-    <button type="button" class="btn" id="add-prod">إضافة</button>
-    <table>
-      <thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>حذف</th></tr></thead>
-      <tbody id="prods"></tbody>
-    </table>
-  </div>
+  <div id="app" class="hidden">
+    <header>
+      <strong>لوحة شوبوكس الكاملة</strong>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <a href="customer.html" target="_blank" style="color:#fff">نسخة العميل</a>
+        <button type="button" class="btn secondary" id="lock-btn">قفل اللوحة</button>
+      </div>
+    </header>
 
-  <div class="box">
-    <h3>أكواد الخصم</h3>
-    <input id="dcode" placeholder="الكود" />
-    <input id="damount" type="number" step="0.001" placeholder="قيمة الخصم ر.ع" />
-    <button type="button" class="btn" id="add-disc">إضافة كود</button>
-    <div id="discs"></div>
-  </div>
+    <div class="box">
+      <h3>الأمان ورمز لوحة التحكم</h3>
+      <div class="row">
+        <input id="admin-pin" type="password" placeholder="رمز الدخول الجديد (مثال: 1234)" />
+        <button type="button" class="btn green" id="save-pin">تحديث رمز اللوحة</button>
+      </div>
+      <small style="color:#6b7280">اتركه فارغاً لإلغاء القفل أو ضع رمزاً جديداً ثم اضغط تحديث.</small>
+    </div>
 
-  <div class="box">
-    <h3>الطلبات</h3>
-    <table>
-      <thead><tr><th>رقم</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th><th>فتح المحادثة</th></tr></thead>
-      <tbody id="orders"></tbody>
-    </table>
-  </div>
+    <div class="box">
+      <h3>الهوية وتخصيص الصفحة الرئيسية</h3>
+      <div class="row">
+        <label>اسم المتجر<input id="sname" placeholder="شوبوكس" /></label>
+        <label>لون الشريط العلوي<input id="color" type="color" value="#d32f2f" style="width:100%;height:38px" /></label>
+        <label>لون خلفية الرئيسية<input id="hero-bg" type="color" value="#ffffff" style="width:100%;height:38px" /></label>
+        <label>لون نص الرئيسية<input id="hero-color" type="color" value="#222222" style="width:100%;height:38px" /></label>
+      </div>
+      <div class="row">
+        <label>العنوان الرئيسي<input id="hero" placeholder="تسوق أكثر وبسعر أقل" /></label>
+        <label>نص الزر الرئيسي<input id="hero-btn" placeholder="تسوق الآن" /></label>
+        <label>رابط صورة خلفية الرئيسية (اختياري)<input id="hero-img" placeholder="https://..." /></label>
+      </div>
+      <label>النص الفرعي في الرئيسية</label>
+      <textarea id="hero-sub" placeholder="وصف مختصر يظهر تحت العنوان الرئيسي..."></textarea>
 
-  <div class="box">
-    <h3>الدردشة الخاصة مع العملاء</h3>
-    <div class="chat-layout">
-      <div class="chat-list" id="chat-list"></div>
-      <div>
-        <div id="selected-chat-label" style="margin-bottom:6px;font-size:14px;color:#444">اختر محادثة من القائمة</div>
-        <div class="chat" id="chat"></div>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <input id="reply" placeholder="اكتب ردك الخاص على هذا العميل..." style="flex:1;margin:0" />
-          <button type="button" class="btn" id="send-reply">إرسال</button>
+      <hr style="border:0;border-top:1px solid #eee;margin:14px 0" />
+      <h4>الرد التلقائي والإشعارات</h4>
+      <label><input type="checkbox" id="auto-on" /> تفعيل الرد التلقائي عند الطلب</label>
+      <input id="auto-text" placeholder="نص الرد التلقائي" style="width:100%" />
+      <button type="button" class="btn" id="save-settings" style="margin-top:8px">حفظ جميع الإعدادات</button>
+    </div>
+
+    <div class="box">
+      <h3>إدارة صفحات الموقع</h3>
+      <div class="row">
+        <input id="page-title" placeholder="عنوان الصفحة (مثال: من نحن)" />
+        <input id="page-slug" placeholder="المعرف بالإنجليزية (مثال: about)" />
+        <button type="button" class="btn green" id="add-page">إضافة صفحة</button>
+      </div>
+      <textarea id="page-body" placeholder="محتوى الصفحة الجديدة..."></textarea>
+      <div id="pages-list"></div>
+    </div>
+
+    <div class="box">
+      <h3>إضافة منتج</h3>
+      <div class="row">
+        <input id="pname" placeholder="اسم المنتج" />
+        <input id="pprice" type="number" step="0.001" placeholder="السعر ر.ع" />
+        <input id="pstock" type="number" placeholder="الكمية" />
+        <button type="button" class="btn" id="add-prod">إضافة</button>
+      </div>
+      <table>
+        <thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>حذف</th></tr></thead>
+        <tbody id="prods"></tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <h3>أكواد الخصم</h3>
+      <div class="row">
+        <input id="dcode" placeholder="الكود" />
+        <input id="damount" type="number" step="0.001" placeholder="قيمة الخصم ر.ع" />
+        <button type="button" class="btn" id="add-disc">إضافة كود</button>
+      </div>
+      <div id="discs" style="margin-top:8px"></div>
+    </div>
+
+    <div class="box">
+      <h3>الطلبات</h3>
+      <table>
+        <thead><tr><th>رقم</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th><th>فتح المحادثة</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <h3>الدردشة الخاصة مع العملاء</h3>
+      <div class="chat-layout">
+        <div class="chat-list" id="chat-list"></div>
+        <div>
+          <div id="selected-chat-label" style="margin-bottom:6px;font-size:14px;color:#444">اختر محادثة من القائمة</div>
+          <div class="chat" id="chat"></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="reply" placeholder="اكتب ردك الخاص على هذا العميل..." style="flex:1;margin:0" />
+            <button type="button" class="btn" id="send-reply">إرسال</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    let db = { settings: {}, products: [], discounts: [], orders: [], messages: [] };
+    let db = { settings: {}, pages: [], products: [], discounts: [], orders: [], messages: [] };
     let selectedChatId = "";
+    let unlocked = false;
+
+    const DEFAULT_PAGES = [
+      { id: "home", title: "الرئيسية", visible: true, builtIn: true, content: "" },
+      { id: "shop", title: "المنتجات", visible: true, builtIn: true, content: "" },
+      { id: "gaming", title: "جيمنج", visible: true, builtIn: true, content: "حسابات البلايستيشن ومنتجات الجيمنج — قيد الإنشاء قريباً..." },
+      { id: "cart", title: "السلة", visible: true, builtIn: true, content: "" },
+      { id: "chat-page", title: "الدردشة", visible: true, builtIn: true, content: "" }
+    ];
+
+    function ensurePages() {
+      if (!Array.isArray(db.pages) || !db.pages.length) {
+        db.pages = JSON.parse(JSON.stringify(DEFAULT_PAGES));
+      }
+    }
+
+    function checkLock() {
+      const pin = String(db.settings?.adminPin || "");
+      if (!pin || unlocked || sessionStorage.getItem("shobox_admin_ok") === "1") {
+        unlocked = true;
+        document.getElementById("lock-screen").style.display = "none";
+        document.getElementById("app").classList.remove("hidden");
+      } else {
+        document.getElementById("lock-screen").style.display = "flex";
+        document.getElementById("app").classList.add("hidden");
+      }
+    }
+
+    document.getElementById("unlock-btn").addEventListener("click", () => {
+      const entered = document.getElementById("pin-input").value;
+      const savedPin = String(db.settings?.adminPin || "");
+      if (entered === savedPin) {
+        unlocked = true;
+        sessionStorage.setItem("shobox_admin_ok", "1");
+        document.getElementById("lock-msg").textContent = "";
+        checkLock();
+      } else {
+        document.getElementById("lock-msg").textContent = "رمز الدخول غير صحيح";
+      }
+    });
+
+    document.getElementById("lock-btn").addEventListener("click", () => {
+      unlocked = false;
+      sessionStorage.removeItem("shobox_admin_ok");
+      document.getElementById("pin-input").value = "";
+      checkLock();
+    });
 
     async function load() {
       try {
         const res = await fetch("/api/db", { cache: "no-store" });
         if (!res.ok) return;
         db = await res.json();
-        document.getElementById("sname").value = db.settings?.storeName || "";
-        document.getElementById("hero").value = db.settings?.heroTitle || "";
-        document.getElementById("color").value = db.settings?.barColor || "#d32f2f";
-        document.getElementById("auto-on").checked = Boolean(db.settings?.autoEnabled);
-        document.getElementById("auto-text").value = db.settings?.autoText || "";
+        ensurePages();
+        checkLock();
+
+        const s = db.settings || {};
+        if (document.activeElement?.id !== "sname") document.getElementById("sname").value = s.storeName || "";
+        if (document.activeElement?.id !== "hero") document.getElementById("hero").value = s.heroTitle || "";
+        if (document.activeElement?.id !== "hero-sub") document.getElementById("hero-sub").value = s.heroSubtitle || "";
+        if (document.activeElement?.id !== "hero-btn") document.getElementById("hero-btn").value = s.heroButtonText || "تسوق الآن";
+        if (document.activeElement?.id !== "hero-img") document.getElementById("hero-img").value = s.heroBgImage || "";
+        document.getElementById("color").value = s.barColor || "#d32f2f";
+        document.getElementById("hero-bg").value = s.heroBgColor || "#ffffff";
+        document.getElementById("hero-color").value = s.heroTextColor || "#222222";
+        document.getElementById("auto-on").checked = Boolean(s.autoEnabled);
+        if (document.activeElement?.id !== "auto-text") document.getElementById("auto-text").value = s.autoText || "";
+
         renderAll();
       } catch (_) {}
     }
@@ -126,7 +241,74 @@
       return `زبون ${chatId.slice(-5)}`;
     }
 
+    function renderPages() {
+      const wrap = document.getElementById("pages-list");
+      wrap.replaceChildren();
+      (db.pages || []).forEach((pg, idx) => {
+        const card = document.createElement("div");
+        card.className = "page-card";
+
+        const top = document.createElement("div");
+        top.style.display = "flex";
+        top.style.justifyContent = "space-between";
+        top.style.alignItems = "center";
+        top.style.gap = "8px";
+        top.style.flexWrap = "wrap";
+
+        const titleInp = document.createElement("input");
+        titleInp.value = pg.title || "";
+        titleInp.style.maxWidth = "220px";
+
+        const visLabel = document.createElement("label");
+        const visChk = document.createElement("input");
+        visChk.type = "checkbox";
+        visChk.checked = pg.visible !== false;
+        visLabel.append(visChk, " ظاهرة في القائمة");
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "btn secondary";
+        saveBtn.textContent = "حفظ الصفحة";
+
+        const bodyArea = document.createElement("textarea");
+        bodyArea.value = pg.content || "";
+        bodyArea.placeholder = "محتوى الصفحة...";
+        bodyArea.style.minHeight = "56px";
+
+        saveBtn.addEventListener("click", async () => {
+          db.pages[idx].title = titleInp.value.trim() || pg.id;
+          db.pages[idx].visible = visChk.checked;
+          db.pages[idx].content = bodyArea.value;
+          await save();
+        });
+
+        top.append(titleInp, visLabel, saveBtn);
+        card.append(top);
+
+        if (pg.id !== "home" && pg.id !== "shop" && pg.id !== "cart") {
+          card.append(bodyArea);
+        }
+
+        if (!pg.builtIn) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn";
+          delBtn.textContent = "حذف الصفحة";
+          delBtn.style.marginTop = "6px";
+          delBtn.addEventListener("click", async () => {
+            db.pages.splice(idx, 1);
+            await save();
+          });
+          card.append(delBtn);
+        }
+
+        wrap.appendChild(card);
+      });
+    }
+
     function renderAll() {
+      renderPages();
+
       const prods = document.getElementById("prods");
       prods.replaceChildren();
       (db.products || []).forEach((p, idx) => {
@@ -215,16 +397,44 @@
       });
     }
 
+    document.getElementById("save-pin").addEventListener("click", async () => {
+      db.settings = db.settings || {};
+      db.settings.adminPin = document.getElementById("admin-pin").value;
+      sessionStorage.setItem("shobox_admin_ok", "1");
+      await save();
+      alert("تم تحديث رمز اللوحة");
+    });
+
     document.getElementById("save-settings").addEventListener("click", async () => {
       db.settings = {
+        ...(db.settings || {}),
         storeName: document.getElementById("sname").value.trim() || "شوبوكس",
         heroTitle: document.getElementById("hero").value.trim() || "تسوق أكثر وبسعر أقل",
+        heroSubtitle: document.getElementById("hero-sub").value.trim(),
+        heroButtonText: document.getElementById("hero-btn").value.trim() || "تسوق الآن",
+        heroBgColor: document.getElementById("hero-bg").value || "#ffffff",
+        heroTextColor: document.getElementById("hero-color").value || "#222222",
+        heroBgImage: document.getElementById("hero-img").value.trim(),
         barColor: document.getElementById("color").value || "#d32f2f",
         autoEnabled: document.getElementById("auto-on").checked,
         autoText: document.getElementById("auto-text").value.trim()
       };
       await save();
       alert("تم الحفظ");
+    });
+
+    document.getElementById("add-page").addEventListener("click", async () => {
+      const title = document.getElementById("page-title").value.trim();
+      const rawSlug = document.getElementById("page-slug").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      const content = document.getElementById("page-body").value;
+      if (!title || !rawSlug) return alert("أدخل عنوان الصفحة والمعرف بالإنجليزية");
+      ensurePages();
+      if (db.pages.some(p => p.id === rawSlug)) return alert("المعرف مستخدم مسبقاً");
+      db.pages.push({ id: rawSlug, title, visible: true, builtIn: false, content });
+      document.getElementById("page-title").value = "";
+      document.getElementById("page-slug").value = "";
+      document.getElementById("page-body").value = "";
+      await save();
     });
 
     document.getElementById("add-prod").addEventListener("click", async () => {
@@ -265,8 +475,6 @@
   </script>
 </body>
 </html>
-   
 
 
-   
-    
+ 
