@@ -112,6 +112,7 @@
     }
     .stock.out { background: #fef2f2; color: #b91c1c; }
     .box { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: #fff; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
     input {
       width: 100%;
       padding: 10px 12px;
@@ -127,6 +128,15 @@
       border-radius: 9px;
       padding: 11px 18px;
       font-weight: 800;
+      cursor: pointer;
+    }
+    button.ghost {
+      background: #fff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 700;
       cursor: pointer;
     }
     button.dark {
@@ -155,6 +165,50 @@
     .msg { padding: 9px 13px; border-radius: 12px; max-width: 82%; white-space: pre-wrap; }
     .msg.admin { background: #fee2e2; color: #7f1d1d; align-self: flex-start; }
     .msg.customer { background: #e5e7eb; color: #111827; align-self: flex-end; }
+    .profile-banner { max-width: 1140px; margin: 16px auto 0; padding: 0 20px; }
+    .profile-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      background: #fef2f2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .profile-summary {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      background: #f9fafb;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, .2);
+    }
+    .err-text { color: #b91c1c; font-weight: 700; font-size: 13px; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -166,14 +220,17 @@
       <span id="dynamicNav" style="display:contents;"></span>
       <button data-view="cart" onclick="switchView('cart')">السلة (<span id="cartCount">0</span>)</button>
       <button data-view="chat" onclick="switchView('chat')">الدردشة</button>
+      <button onclick="openProfileModal()">حسابي</button>
       <span class="sync-badge" id="syncBadge"></span>
     </nav>
   </header>
 
+  <div class="profile-banner" id="profileBar"></div>
+
   <section class="hero active" id="view-home" data-layout-key="heroBg">
-    <h1 id="heroTitle" data-layout-key="heroTitle">بطاقات شحن بلاستيشن وإكس بوكس فوراً</h1>
-    <p id="heroSubtitle">اختر بطاقتك الرقمية بالريال العماني وأتمم طلبك أو تواصل معنا مباشرة في دردشتك الخاصة.</p>
-    <button class="cta" id="heroBtn" data-layout-key="heroBtn" onclick="switchView('products')">تصفح البطاقات</button>
+    <h1 id="heroTitle" data-layout-key="heroTitle">اشتر أكثر بسعر أقل</h1>
+    <p id="heroSubtitle">بطاقات شحن بلاستيشن وإكس بوكس فوراً بالريال العماني مع دردشة خاصة وربط لحسابك.</p>
+    <button class="cta" id="heroBtn" data-layout-key="heroBtn" onclick="switchView('products')">تسوق الآن</button>
   </section>
 
   <main>
@@ -203,8 +260,9 @@
         <div id="cartTotal" style="font-weight:800;margin:12px 0;"></div>
         <input id="custName" placeholder="الاسم الكامل" />
         <input id="custPhone" placeholder="رقم الهاتف" />
+        <input id="custEmail" type="email" placeholder="البريد الإلكتروني" />
         <button class="primary" onclick="checkout()">إتمام الطلب</button>
-        <div id="orderMsg" style="margin-top:10px;font-weight:700;"></div>
+        <div id="orderMsg" class="err-text"></div>
       </div>
     </section>
 
@@ -220,8 +278,28 @@
     </section>
   </main>
 
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">حفظ بياناتك لمرة واحدة</h3>
+      <p style="color:#4b5563;font-size:14px;margin-top:0;">رقم الهاتف والبريد الإلكتروني يُربطان بحسابك ولا يُسمح بتكرارهما لزبون آخر.</p>
+      <label>الاسم الكامل</label>
+      <input id="pfName" placeholder="مثال: سالم العامري" />
+      <label>رقم الهاتف</label>
+      <input id="pfPhone" type="tel" placeholder="مثال: 9XXXXXXX" />
+      <label>البريد الإلكتروني</label>
+      <input id="pfEmail" type="email" placeholder="name@example.com" />
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="primary" style="flex:1;" onclick="saveProfile()">حفظ البيانات</button>
+        <button class="ghost" onclick="closeProfileModal()">إغلاق</button>
+      </div>
+      <div id="pfMsg" class="err-text"></div>
+    </div>
+  </div>
+
   <script>
     const CHAT_KEY = "shobox_chat_id";
+    const PROFILE_KEY = "shobox_customer_profile";
+    const REGISTRY_KEY = "shobox_registered_contacts";
     const SYNC_KEY = "shobox_admin_sync";
     const CHANNEL_NAME = "shobox_store_sync";
 
@@ -233,10 +311,16 @@
       { id: "xb-25", name: "بطاقة شحن إكس بوكس 25 دولار", platform: "xbox", price: 10.700, stock: 25, image: "" }
     ];
 
+    const DEFAULT_PAGES = [
+      { id: "buy-accounts", title: "شراء الحسابات", content: "قيد الانشاء قريبا...", bgColor: "#ffffff", textColor: "#111827" },
+      { id: "gaming-gear", title: "أدوات الجيمينج", content: "قيد الانشاء قريبا...", bgColor: "#ffffff", textColor: "#111827" }
+    ];
+
     let chatId = localStorage.getItem(CHAT_KEY) || ("cust_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem(CHAT_KEY, chatId);
 
-    let store = { settings: {}, layout: {}, products: [...DEFAULT_PRODUCTS], pages: [], chats: {} };
+    let profile = loadProfile();
+    let store = { settings: {}, layout: {}, products: [...DEFAULT_PRODUCTS], pages: [...DEFAULT_PAGES], chats: {} };
     let cart = JSON.parse(localStorage.getItem("shobox_cart") || "[]");
     let currentView = "home";
     let activePageIdx = 0;
@@ -246,6 +330,127 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
+
+    const normPhone = (p) => String(p || "").replace(/\D+/g, "");
+    const normEmail = (e) => String(e || "").trim().toLowerCase();
+
+    function loadProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+        if (p && (p.name || p.phone || p.email)) return p;
+      } catch (_) {}
+      return { name: "", phone: "", email: "", ownerId: chatId };
+    }
+
+    function loadRegistry() {
+      try {
+        const r = JSON.parse(localStorage.getItem(REGISTRY_KEY) || "{}");
+        return r && typeof r === "object" ? r : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveRegistry(reg) {
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg));
+    }
+
+    function claimContactOrError(name, phone, email) {
+      const cleanName = String(name || "").trim();
+      const ph = normPhone(phone);
+      const em = normEmail(email);
+      if (!cleanName || ph.length < 7 || !em.includes("@")) {
+        return "يرجى إدخال الاسم ورقم هاتف صحيح والبريد الإلكتروني.";
+      }
+      const ownerId = profile.ownerId || chatId;
+      const reg = loadRegistry();
+
+      const phoneOwner = reg["phone:" + ph];
+      if (phoneOwner && phoneOwner !== ownerId) {
+        return "رقم الهاتف هذا مسجّل مسبقاً لزبون آخر ولا يمكن استخدامه.";
+      }
+      const emailOwner = reg["email:" + em];
+      if (emailOwner && emailOwner !== ownerId) {
+        return "البريد الإلكتروني هذا مسجّل مسبقاً لزبون آخر ولا يمكن استخدامه.";
+      }
+
+      if (profile.phone && normPhone(profile.phone) !== ph && reg["phone:" + normPhone(profile.phone)] === ownerId) {
+        delete reg["phone:" + normPhone(profile.phone)];
+      }
+      if (profile.email && normEmail(profile.email) !== em && reg["email:" + normEmail(profile.email)] === ownerId) {
+        delete reg["email:" + normEmail(profile.email)];
+      }
+
+      reg["phone:" + ph] = ownerId;
+      reg["email:" + em] = ownerId;
+      saveRegistry(reg);
+
+      profile = { name: cleanName, phone: ph, email: em, ownerId };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      return "";
+    }
+
+    function hasCompleteProfile() {
+      return Boolean(profile.name && normPhone(profile.phone).length >= 7 && normEmail(profile.email).includes("@"));
+    }
+
+    function renderProfileBar() {
+      const bar = document.getElementById("profileBar");
+      if (!hasCompleteProfile()) {
+        bar.innerHTML = `
+          <div class="profile-card">
+            <div><strong>أهلاً بك!</strong> سجّل اسمك ورقم هاتفك وبريدك مرة واحدة لربط حسابك ومنع تكرار الرقم.</div>
+            <button class="primary" onclick="openProfileModal()">إدخال بياناتي</button>
+          </div>
+        `;
+      } else {
+        bar.innerHTML = `
+          <div class="profile-summary">
+            <div><strong>${esc(profile.name)}</strong> · ${esc(profile.phone)} · ${esc(profile.email)}</div>
+            <button class="ghost" onclick="openProfileModal()">تعديل البيانات</button>
+          </div>
+        `;
+      }
+      fillCheckoutInputs();
+    }
+
+    function fillCheckoutInputs() {
+      const n = document.getElementById("custName");
+      const ph = document.getElementById("custPhone");
+      const em = document.getElementById("custEmail");
+      if (n && !n.value && profile.name) n.value = profile.name;
+      if (ph && !ph.value && profile.phone) ph.value = profile.phone;
+      if (em && !em.value && profile.email) em.value = profile.email;
+    }
+
+    function openProfileModal() {
+      document.getElementById("pfName").value = profile.name || "";
+      document.getElementById("pfPhone").value = profile.phone || "";
+      document.getElementById("pfEmail").value = profile.email || "";
+      document.getElementById("pfMsg").textContent = "";
+      document.getElementById("profileModal").classList.add("open");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModal").classList.remove("open");
+    }
+
+    function saveProfile() {
+      const err = claimContactOrError(
+        document.getElementById("pfName").value,
+        document.getElementById("pfPhone").value,
+        document.getElementById("pfEmail").value
+      );
+      if (err) {
+        document.getElementById("pfMsg").textContent = err;
+        return;
+      }
+      document.getElementById("custName").value = profile.name;
+      document.getElementById("custPhone").value = profile.phone;
+      document.getElementById("custEmail").value = profile.email;
+      renderProfileBar();
+      closeProfileModal();
+    }
 
     function safeImgUrl(url) {
       const u = String(url || "").trim();
@@ -283,9 +488,16 @@
       if (!isHome) document.getElementById("view-" + v).classList.add("active");
       document.querySelectorAll("header .nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
       if (v === "page") renderPage();
-      if (v === "cart") renderCart();
+      if (v === "cart") { renderCart(); fillCheckoutInputs(); }
       if (v === "chat") renderChat();
       applyLayout(store.layout);
+    }
+
+    function mergePages(serverPages) {
+      const list = Array.isArray(serverPages) ? serverPages : [];
+      const titles = new Set(list.map(p => String(p && p.title || "").trim()));
+      const extraDefaults = DEFAULT_PAGES.filter(dp => !titles.has(dp.title));
+      return [...extraDefaults, ...list];
     }
 
     function normalizeStore(raw) {
@@ -295,7 +507,7 @@
         settings: src.settings || raw.settings || {},
         layout: src.layout || raw.layout || {},
         products: serverProducts.length ? serverProducts : [...DEFAULT_PRODUCTS],
-        pages: Array.isArray(src.pages) ? src.pages : [],
+        pages: mergePages(src.pages),
         chats: src.chats || raw.chats || {}
       };
     }
@@ -319,9 +531,7 @@
 
     async function loadStore(force = false) {
       try {
-        const res = await fetch(`/api/store?chatId=${encodeURIComponent(chatId)}&_=${Date.now()}`, {
-          cache: "no-store"
-        });
+        const res = await fetch(`/api/store?chatId=${encodeURIComponent(chatId)}&_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const raw = await res.json();
         const nextStore = normalizeStore(raw);
@@ -348,9 +558,9 @@
       if (s.heroTextColor) document.documentElement.style.setProperty("--hero-text", s.heroTextColor);
       document.title = s.storeName || "شوبوكس";
       document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
-      document.getElementById("heroTitle").textContent = s.heroTitle || "بطاقات شحن بلاستيشن وإكس بوكس فوراً";
+      document.getElementById("heroTitle").textContent = s.heroTitle || "اشتر أكثر بسعر أقل";
       const btn = document.getElementById("heroBtn");
-      btn.textContent = s.heroButtonText || "تصفح البطاقات";
+      btn.textContent = s.heroButtonText || "تسوق الآن";
       btn.style.display = s.hideHeroBtn ? "none" : "";
       const bg = safeImgUrl(s.heroBgImage);
       document.getElementById("view-home").style.backgroundImage = bg ? `url("${bg}")` : "none";
@@ -446,12 +656,25 @@
 
     async function checkout() {
       if (!cart.length) return;
+      const msgEl = document.getElementById("orderMsg");
+      const err = claimContactOrError(
+        document.getElementById("custName").value,
+        document.getElementById("custPhone").value,
+        document.getElementById("custEmail").value
+      );
+      if (err) {
+        msgEl.textContent = err;
+        return;
+      }
+      renderProfileBar();
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: document.getElementById("custName").value.trim(),
-          phone: document.getElementById("custPhone").value.trim(),
+          name: profile.name,
+          phone: profile.phone,
+          email: profile.email,
+          customerKey: `${profile.phone}|${profile.email}`,
           chatId,
           items: cart,
           total: cart.reduce((a, b) => a + b.price * b.qty, 0)
@@ -461,8 +684,12 @@
         cart = [];
         localStorage.setItem("shobox_cart", "[]");
         renderAll();
-        document.getElementById("orderMsg").textContent = "تم إرسال طلبك بنجاح.";
+        msgEl.style.color = "#047857";
+        msgEl.textContent = "تم إرسال طلبك بنجاح.";
         loadStore(true);
+      } else {
+        msgEl.style.color = "#b91c1c";
+        msgEl.textContent = "تعذر إرسال الطلب.";
       }
     }
 
@@ -482,7 +709,7 @@
       const res = await fetch("/api/chat/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId, text })
+        body: JSON.stringify({ chatId, text, customer: profile })
       });
       if (res.ok) {
         inp.value = "";
@@ -501,14 +728,13 @@
       if (!document.hidden) loadStore(true);
     });
 
+    renderProfileBar();
+    if (!hasCompleteProfile()) openProfileModal();
     loadStore(true);
     setInterval(() => loadStore(false), 3000);
   </script>
 </body>
 </html>
-
-
- 
-        
+     
 
   
