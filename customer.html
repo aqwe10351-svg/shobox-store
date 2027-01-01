@@ -58,7 +58,7 @@
     <button type="button" class="btn" id="apply-btn">تطبيق</button>
     <h3>بياناتك (إلزامي)</h3>
     <input id="name" placeholder="الاسم" />
-    <input id="phone" placeholder="رقم الهاتف" />
+    <input id="phone" placeholder="رقم الهاتف (مثال: 91234567)" />
     <input id="email" placeholder="البريد الإلكتروني" />
     <button type="button" class="btn" style="width:100%" id="order-btn">تنفيذ الطلب</button>
   </section>
@@ -76,6 +76,29 @@
     let db = { settings: {}, products: [], discounts: [], orders: [], messages: [] };
     let cart = [];
     let disc = 0;
+
+    function getChatId() {
+      let id = localStorage.getItem("shobox_chat_id");
+      if (!id) {
+        id = "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem("shobox_chat_id", id);
+      }
+      return id;
+    }
+    const chatId = getChatId();
+
+    function normalizeOmanPhone(raw) {
+      let digits = String(raw || "").replace(/[^\d+]/g, "");
+      if (digits.startsWith("+")) digits = digits.slice(1);
+      if (digits.startsWith("00968")) digits = digits.slice(5);
+      else if (digits.startsWith("968") && digits.length === 11) digits = digits.slice(3);
+
+      if (!/^[792]\d{7}$/.test(digits)) return null;
+      if (/^(\d)\1{7}$/.test(digits)) return null;
+      if (digits === "12345678" || digits === "87654321") return null;
+
+      return "+968" + digits;
+    }
 
     function go(id) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
@@ -131,7 +154,8 @@
     function renderMessages() {
       const box = document.getElementById("chat-box");
       box.replaceChildren();
-      (db.messages || []).forEach(m => {
+      const mine = (db.messages || []).filter(m => m.chatId === chatId);
+      mine.forEach(m => {
         const div = document.createElement("div");
         div.className = `m ${m.sender === "admin" ? "admin" : "customer"}`;
         div.textContent = m.text;
@@ -175,17 +199,22 @@
       const name = document.getElementById("name");
       const phone = document.getElementById("phone");
       const email = document.getElementById("email");
-      if (!cart.length || !name.value.trim() || !phone.value.trim() || !email.value.trim()) {
-        return alert("أكمل السلة والبيانات");
+      const cleanPhone = normalizeOmanPhone(phone.value);
+      if (!cart.length || !name.value.trim() || !cleanPhone || !email.value.trim()) {
+        return alert("أكمل السلة والبيانات، وأدخل رقم هاتف عُماني صحيح (مثال: 91234567)");
       }
       const tot = Math.max(0, cart.reduce((s, i) => s + i.price * i.qty, 0) - disc).toFixed(3);
       const num = (db.orders?.length || 0) + 101;
       db.orders = db.orders || [];
       db.messages = db.messages || [];
-      db.orders.push({ num, name: name.value.trim(), phone: phone.value.trim(), email: email.value.trim(), total: tot, status: "قيد التنفيذ" });
-      db.messages.push({ sender: "customer", text: `طلب #${num} - ${name.value.trim()} (${phone.value.trim()})\n` + cart.map(i => `- ${i.name} ×${i.qty}`).join("\n") + `\nالإجمالي: ${tot} ر.ع` });
+      db.orders.push({ num, chatId, name: name.value.trim(), phone: cleanPhone, email: email.value.trim(), total: tot, status: "قيد التنفيذ" });
+      db.messages.push({
+        chatId,
+        sender: "customer",
+        text: `طلب #${num} - ${name.value.trim()} (${cleanPhone})\n` + cart.map(i => `- ${i.name} ×${i.qty}`).join("\n") + `\nالإجمالي: ${tot} ر.ع`
+      });
       if (db.settings?.autoEnabled && db.settings?.autoText) {
-        db.messages.push({ sender: "admin", text: db.settings.autoText });
+        db.messages.push({ chatId, sender: "admin", text: db.settings.autoText });
       }
       for (const i of cart) {
         const p = (db.products || []).find(x => x.id === i.id);
@@ -203,7 +232,7 @@
       const msg = document.getElementById("msg");
       if (!msg.value.trim()) return;
       db.messages = db.messages || [];
-      db.messages.push({ sender: "customer", text: msg.value.trim() });
+      db.messages.push({ chatId, sender: "customer", text: msg.value.trim() });
       msg.value = "";
       await save();
     }
@@ -222,7 +251,10 @@
   </script>
 </body>
 </html>
-
+ 
     
 
+
+  
     
+  
