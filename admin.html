@@ -3,478 +3,310 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة شوبوكس الكاملة</title>
+  <title>لوحة الإدارة - شوبوكس</title>
   <style>
-    * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111; }
-    header { background: #111827; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .box { background: #fff; margin: 14px auto; max-width: 1060px; padding: 16px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-    input, select, textarea { padding: 8px; margin: 4px 0; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
-    textarea { width: 100%; min-height: 76px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: center; }
-    .btn { background: #d32f2f; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-    .btn.secondary { background: #374151; }
-    .btn.green { background: #15803d; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: right; font-size: 14px; }
-    .page-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-top: 8px; background: #fafafa; }
-    .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 12px; }
-    .chat-list { border: 1px solid #ddd; border-radius: 8px; background: #fafafa; max-height: 300px; overflow: auto; }
-    .chat-item { padding: 10px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 14px; }
-    .chat-item:hover { background: #f3f4f6; }
-    .chat-item.active { background: #fee2e2; font-weight: bold; }
-    .chat { height: 240px; overflow: auto; background: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .m { padding: 8px 12px; border-radius: 8px; max-width: 80%; white-space: pre-line; }
-    .customer { background: #fee2e2; align-self: flex-start; }
-    .admin { background: #dbeafe; align-self: flex-end; }
-    #lock-screen { position: fixed; inset: 0; background: #111827; color: #fff; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    .lock-card { background: #1f2937; padding: 24px; border-radius: 12px; width: 100%; max-width: 360px; text-align: center; }
-    #app.hidden { display: none; }
-    @media (max-width: 720px) { .chat-layout { grid-template-columns: 1fr; } }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #1f2937; }
+    header { background: #111827; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; padding: 9px 14px; background: #2563eb; color: #fff; font-weight: 600; }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    button.danger { background: #dc2626; }
+    input, textarea, select { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; margin: 6px 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: right; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .hidden { display: none; }
+    .msg-box { max-height: 280px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; background: #fafafa; }
+    .msg { padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .msg.admin { background: #dbeafe; }
+    .msg.customer { background: #e5e7eb; }
+    .status { font-size: 13px; margin-top: 8px; color: #047857; }
+    .err { color: #b91c1c; }
   </style>
 </head>
 <body>
-  <div id="lock-screen">
-    <div class="lock-card">
-      <h2>قفل لوحة التحكم</h2>
-      <p style="color:#d1d5db;font-size:14px">أدخل رمز الدخول للوصول إلى صلاحيات المتجر</p>
-      <input id="pin-input" type="password" placeholder="رمز اللوحة" style="width:100%;text-align:center" />
-      <button type="button" class="btn" style="width:100%;margin-top:8px" id="unlock-btn">دخول</button>
-      <p id="lock-msg" style="color:#fca5a5;font-size:13px;min-height:18px"></p>
+  <header>
+    <strong id="hdrTitle">لوحة الإدارة - شوبوكس</strong>
+    <div id="hdrActions" class="hidden">
+      <button class="secondary" onclick="logout()">تسجيل خروج</button>
     </div>
-  </div>
+  </header>
 
-  <div id="app" class="hidden">
-    <header>
-      <strong>لوحة شوبوكس الكاملة</strong>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <a href="customer.html" target="_blank" style="color:#fff">نسخة العميل</a>
-        <button type="button" class="btn secondary" id="lock-btn">قفل اللوحة</button>
+  <main>
+    <section id="loginCard" class="card" style="max-width:420px;margin:60px auto;">
+      <h2>دخول الإدارة</h2>
+      <label>رمز PIN</label>
+      <input id="pinInput" type="password" placeholder="أدخل رمز الدخول" />
+      <button onclick="login()">دخول</button>
+      <div id="loginErr" class="status err"></div>
+    </section>
+
+    <section id="panel" class="hidden">
+      <div class="tabs">
+        <button class="secondary" onclick="showTab('settings')">الإعدادات</button>
+        <button class="secondary" onclick="showTab('products')">المنتجات</button>
+        <button class="secondary" onclick="showTab('discounts')">الخصومات</button>
+        <button class="secondary" onclick="showTab('pages')">الصفحات</button>
+        <button class="secondary" onclick="showTab('orders')">الطلبات</button>
+        <button class="secondary" onclick="showTab('customers')">العملاء</button>
+        <button class="secondary" onclick="showTab('chat')">المحادثات</button>
       </div>
-    </header>
 
-    <div class="box">
-      <h3>الأمان ورمز لوحة التحكم</h3>
-      <div class="row">
-        <input id="admin-pin" type="password" placeholder="رمز الدخول الجديد (مثال: 1234)" />
-        <button type="button" class="btn green" id="save-pin">تحديث رمز اللوحة</button>
-      </div>
-      <small style="color:#6b7280">اتركه فارغاً لإلغاء القفل أو ضع رمزاً جديداً ثم اضغط تحديث.</small>
-    </div>
-
-    <div class="box">
-      <h3>الهوية وتخصيص الصفحة الرئيسية</h3>
-      <div class="row">
-        <label>اسم المتجر<input id="sname" placeholder="شوبوكس" /></label>
-        <label>لون الشريط العلوي<input id="color" type="color" value="#d32f2f" style="width:100%;height:38px" /></label>
-        <label>لون خلفية الرئيسية<input id="hero-bg" type="color" value="#ffffff" style="width:100%;height:38px" /></label>
-        <label>لون نص الرئيسية<input id="hero-color" type="color" value="#222222" style="width:100%;height:38px" /></label>
-      </div>
-      <div class="row">
-        <label>العنوان الرئيسي<input id="hero" placeholder="تسوق أكثر وبسعر أقل" /></label>
-        <label>نص الزر الرئيسي<input id="hero-btn" placeholder="تسوق الآن" /></label>
-        <label>رابط صورة خلفية الرئيسية (اختياري)<input id="hero-img" placeholder="https://..." /></label>
-      </div>
-      <label>النص الفرعي في الرئيسية</label>
-      <textarea id="hero-sub" placeholder="وصف مختصر يظهر تحت العنوان الرئيسي..."></textarea>
-
-      <hr style="border:0;border-top:1px solid #eee;margin:14px 0" />
-      <h4>الرد التلقائي والإشعارات</h4>
-      <label><input type="checkbox" id="auto-on" /> تفعيل الرد التلقائي عند الطلب</label>
-      <input id="auto-text" placeholder="نص الرد التلقائي" style="width:100%" />
-      <button type="button" class="btn" id="save-settings" style="margin-top:8px">حفظ جميع الإعدادات</button>
-    </div>
-
-    <div class="box">
-      <h3>إدارة صفحات الموقع</h3>
-      <div class="row">
-        <input id="page-title" placeholder="عنوان الصفحة (مثال: من نحن)" />
-        <input id="page-slug" placeholder="المعرف بالإنجليزية (مثال: about)" />
-        <button type="button" class="btn green" id="add-page">إضافة صفحة</button>
-      </div>
-      <textarea id="page-body" placeholder="محتوى الصفحة الجديدة..."></textarea>
-      <div id="pages-list"></div>
-    </div>
-
-    <div class="box">
-      <h3>إضافة منتج</h3>
-      <div class="row">
-        <input id="pname" placeholder="اسم المنتج" />
-        <input id="pprice" type="number" step="0.001" placeholder="السعر ر.ع" />
-        <input id="pstock" type="number" placeholder="الكمية" />
-        <button type="button" class="btn" id="add-prod">إضافة</button>
-      </div>
-      <table>
-        <thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>حذف</th></tr></thead>
-        <tbody id="prods"></tbody>
-      </table>
-    </div>
-
-    <div class="box">
-      <h3>أكواد الخصم</h3>
-      <div class="row">
-        <input id="dcode" placeholder="الكود" />
-        <input id="damount" type="number" step="0.001" placeholder="قيمة الخصم ر.ع" />
-        <button type="button" class="btn" id="add-disc">إضافة كود</button>
-      </div>
-      <div id="discs" style="margin-top:8px"></div>
-    </div>
-
-    <div class="box">
-      <h3>الطلبات</h3>
-      <table>
-        <thead><tr><th>رقم</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th><th>فتح المحادثة</th></tr></thead>
-        <tbody id="orders"></tbody>
-      </table>
-    </div>
-
-    <div class="box">
-      <h3>الدردشة الخاصة مع العملاء</h3>
-      <div class="chat-layout">
-        <div class="chat-list" id="chat-list"></div>
-        <div>
-          <div id="selected-chat-label" style="margin-bottom:6px;font-size:14px;color:#444">اختر محادثة من القائمة</div>
-          <div class="chat" id="chat"></div>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            <input id="reply" placeholder="اكتب ردك الخاص على هذا العميل..." style="flex:1;margin:0" />
-            <button type="button" class="btn" id="send-reply">إرسال</button>
-          </div>
+      <div id="tab-settings" class="card">
+        <h3>إعدادات المتجر</h3>
+        <div class="row">
+          <div><label>اسم المتجر</label><input id="storeName" /></div>
+          <div><label>عنوان الواجهة</label><input id="heroTitle" /></div>
+          <div><label>لون الشريط</label><input id="barColor" type="color" /></div>
+          <div><label>تغيير رمز PIN (اختياري)</label><input id="newPin" type="password" placeholder="اتركه فارغاً للإبقاء عليه" /></div>
         </div>
+        <label><input id="autoEnabled" type="checkbox" style="width:auto;" /> تفعيل الرد التلقائي</label>
+        <textarea id="autoText" rows="2" placeholder="نص الرد التلقائي"></textarea>
+        <button onclick="saveSettings()">حفظ الإعدادات</button>
       </div>
-    </div>
-  </div>
+
+      <div id="tab-products" class="card hidden">
+        <h3>إدارة المنتجات</h3>
+        <div class="row">
+          <input id="prodName" placeholder="اسم المنتج" />
+          <input id="prodPrice" type="number" step="0.001" placeholder="السعر (ر.ع)" />
+          <input id="prodStock" type="number" placeholder="المخزون" />
+        </div>
+        <button onclick="addProduct()">إضافة منتج</button>
+        <table><thead><tr><th>الاسم</th><th>السعر</th><th>المخزون</th><th>إجراء</th></tr></thead><tbody id="prodRows"></tbody></table>
+      </div>
+
+      <div id="tab-discounts" class="card hidden">
+        <h3>أكواد الخصم</h3>
+        <div class="row">
+          <input id="discCode" placeholder="الكود (مثال: SAVE5)" />
+          <input id="discAmount" type="number" step="0.001" placeholder="قيمة الخصم (ر.ع)" />
+        </div>
+        <button onclick="addDiscount()">إضافة كود</button>
+        <table><thead><tr><th>الكود</th><th>القيمة</th><th>إجراء</th></tr></thead><tbody id="discRows"></tbody></table>
+      </div>
+
+      <div id="tab-pages" class="card hidden">
+        <h3>الصفحات الديناميكية</h3>
+        <input id="pageTitle" placeholder="عنوان الصفحة" />
+        <textarea id="pageContent" rows="3" placeholder="محتوى الصفحة"></textarea>
+        <button onclick="addPage()">إضافة صفحة</button>
+        <table><thead><tr><th>العنوان</th><th>إجراء</th></tr></thead><tbody id="pageRows"></tbody></table>
+      </div>
+
+      <div id="tab-orders" class="card hidden">
+        <h3>الطلبات</h3>
+        <table><thead><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody id="orderRows"></tbody></table>
+      </div>
+
+      <div id="tab-customers" class="card hidden">
+        <h3>العملاء المحفوظون</h3>
+        <table><thead><tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>Chat ID</th></tr></thead><tbody id="custRows"></tbody></table>
+      </div>
+
+      <div id="tab-chat" class="card hidden">
+        <h3>المحادثات</h3>
+        <select id="chatSelect" onchange="renderChat()"></select>
+        <div id="chatBox" class="msg-box"></div>
+        <input id="chatReply" placeholder="اكتب رد الإدارة..." />
+        <button onclick="sendReply()">إرسال الرد</button>
+      </div>
+
+      <div id="globalStatus" class="status"></div>
+    </section>
+  </main>
 
   <script>
-    let db = { settings: {}, pages: [], products: [], discounts: [], orders: [], messages: [] };
-    let selectedChatId = "";
-    let unlocked = false;
+    const TOKEN_KEY = "shobox_admin_token";
+    let db = null;
 
-    const DEFAULT_PAGES = [
-      { id: "home", title: "الرئيسية", visible: true, builtIn: true, content: "" },
-      { id: "shop", title: "المنتجات", visible: true, builtIn: true, content: "" },
-      { id: "gaming", title: "جيمنج", visible: true, builtIn: true, content: "حسابات البلايستيشن ومنتجات الجيمنج — قيد الإنشاء قريباً..." },
-      { id: "cart", title: "السلة", visible: true, builtIn: true, content: "" },
-      { id: "chat-page", title: "الدردشة", visible: true, builtIn: true, content: "" }
-    ];
+    const getToken = () => sessionStorage.getItem(TOKEN_KEY) || "";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    function ensurePages() {
-      if (!Array.isArray(db.pages) || !db.pages.length) {
-        db.pages = JSON.parse(JSON.stringify(DEFAULT_PAGES));
-      }
-    }
-
-    function checkLock() {
-      const pin = String(db.settings?.adminPin || "");
-      if (!pin || unlocked || sessionStorage.getItem("shobox_admin_ok") === "1") {
-        unlocked = true;
-        document.getElementById("lock-screen").style.display = "none";
-        document.getElementById("app").classList.remove("hidden");
-      } else {
-        document.getElementById("lock-screen").style.display = "flex";
-        document.getElementById("app").classList.add("hidden");
-      }
-    }
-
-    document.getElementById("unlock-btn").addEventListener("click", () => {
-      const entered = document.getElementById("pin-input").value;
-      const savedPin = String(db.settings?.adminPin || "");
-      if (entered === savedPin) {
-        unlocked = true;
-        sessionStorage.setItem("shobox_admin_ok", "1");
-        document.getElementById("lock-msg").textContent = "";
-        checkLock();
-      } else {
-        document.getElementById("lock-msg").textContent = "رمز الدخول غير صحيح";
-      }
-    });
-
-    document.getElementById("lock-btn").addEventListener("click", () => {
-      unlocked = false;
-      sessionStorage.removeItem("shobox_admin_ok");
-      document.getElementById("pin-input").value = "";
-      checkLock();
-    });
-
-    async function load() {
-      try {
-        const res = await fetch("/api/db", { cache: "no-store" });
-        if (!res.ok) return;
-        db = await res.json();
-        ensurePages();
-        checkLock();
-
-        const s = db.settings || {};
-        if (document.activeElement?.id !== "sname") document.getElementById("sname").value = s.storeName || "";
-        if (document.activeElement?.id !== "hero") document.getElementById("hero").value = s.heroTitle || "";
-        if (document.activeElement?.id !== "hero-sub") document.getElementById("hero-sub").value = s.heroSubtitle || "";
-        if (document.activeElement?.id !== "hero-btn") document.getElementById("hero-btn").value = s.heroButtonText || "تسوق الآن";
-        if (document.activeElement?.id !== "hero-img") document.getElementById("hero-img").value = s.heroBgImage || "";
-        document.getElementById("color").value = s.barColor || "#d32f2f";
-        document.getElementById("hero-bg").value = s.heroBgColor || "#ffffff";
-        document.getElementById("hero-color").value = s.heroTextColor || "#222222";
-        document.getElementById("auto-on").checked = Boolean(s.autoEnabled);
-        if (document.activeElement?.id !== "auto-text") document.getElementById("auto-text").value = s.autoText || "";
-
-        renderAll();
-      } catch (_) {}
-    }
-
-    async function save() {
-      await fetch("/api/db", {
+    async function login() {
+      const pin = document.getElementById("pinInput").value;
+      const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) {
+        document.getElementById("loginErr").textContent = data.error || "فشل الدخول";
+        return;
+      }
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      document.getElementById("loginErr").textContent = "";
+      await loadAdminDb();
+    }
+
+    function logout() {
+      sessionStorage.removeItem(TOKEN_KEY);
+      db = null;
+      document.getElementById("panel").classList.add("hidden");
+      document.getElementById("hdrActions").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }
+
+    async function loadAdminDb() {
+      const res = await fetch("/api/db", {
+        headers: { "X-Admin-Token": getToken() },
+        cache: "no-store"
+      });
+      if (res.status === 401) return logout();
+      db = await res.json();
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("panel").classList.remove("hidden");
+      document.getElementById("hdrActions").classList.remove("hidden");
+      renderAll();
+    }
+
+    async function saveDb(note = "تم الحفظ") {
+      const res = await fetch("/api/db", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Admin-Token": getToken()
+        },
         body: JSON.stringify(db)
       });
-      await load();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        document.getElementById("globalStatus").innerHTML = `<span class="err">${esc(data.error || "خطأ في الحفظ")}</span>`;
+        return;
+      }
+      db = data;
+      renderAll();
+      document.getElementById("globalStatus").textContent = note;
     }
 
-    function getChatIds() {
-      const set = new Set();
-      (db.messages || []).forEach(m => { if (m.chatId) set.add(m.chatId); });
-      (db.orders || []).forEach(o => { if (o.chatId) set.add(o.chatId); });
-      return Array.from(set);
-    }
-
-    function getChatTitle(chatId) {
-      const order = [...(db.orders || [])].reverse().find(o => o.chatId === chatId);
-      if (order) return `${order.name} (#${order.num})`;
-      return `زبون ${chatId.slice(-5)}`;
-    }
-
-    function renderPages() {
-      const wrap = document.getElementById("pages-list");
-      wrap.replaceChildren();
-      (db.pages || []).forEach((pg, idx) => {
-        const card = document.createElement("div");
-        card.className = "page-card";
-
-        const top = document.createElement("div");
-        top.style.display = "flex";
-        top.style.justifyContent = "space-between";
-        top.style.alignItems = "center";
-        top.style.gap = "8px";
-        top.style.flexWrap = "wrap";
-
-        const titleInp = document.createElement("input");
-        titleInp.value = pg.title || "";
-        titleInp.style.maxWidth = "220px";
-
-        const visLabel = document.createElement("label");
-        const visChk = document.createElement("input");
-        visChk.type = "checkbox";
-        visChk.checked = pg.visible !== false;
-        visLabel.append(visChk, " ظاهرة في القائمة");
-
-        const saveBtn = document.createElement("button");
-        saveBtn.type = "button";
-        saveBtn.className = "btn secondary";
-        saveBtn.textContent = "حفظ الصفحة";
-
-        const bodyArea = document.createElement("textarea");
-        bodyArea.value = pg.content || "";
-        bodyArea.placeholder = "محتوى الصفحة...";
-        bodyArea.style.minHeight = "56px";
-
-        saveBtn.addEventListener("click", async () => {
-          db.pages[idx].title = titleInp.value.trim() || pg.id;
-          db.pages[idx].visible = visChk.checked;
-          db.pages[idx].content = bodyArea.value;
-          await save();
-        });
-
-        top.append(titleInp, visLabel, saveBtn);
-        card.append(top);
-
-        if (pg.id !== "home" && pg.id !== "shop" && pg.id !== "cart") {
-          card.append(bodyArea);
-        }
-
-        if (!pg.builtIn) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn";
-          delBtn.textContent = "حذف الصفحة";
-          delBtn.style.marginTop = "6px";
-          delBtn.addEventListener("click", async () => {
-            db.pages.splice(idx, 1);
-            await save();
-          });
-          card.append(delBtn);
-        }
-
-        wrap.appendChild(card);
-      });
+    function showTab(name) {
+      for (const el of document.querySelectorAll("[id^='tab-']")) el.classList.add("hidden");
+      document.getElementById("tab-" + name).classList.remove("hidden");
     }
 
     function renderAll() {
-      renderPages();
+      const s = db.settings || {};
+      document.getElementById("hdrTitle").textContent = "لوحة الإدارة - " + (s.storeName || "شوبوكس");
+      document.getElementById("storeName").value = s.storeName || "";
+      document.getElementById("heroTitle").value = s.heroTitle || "";
+      document.getElementById("barColor").value = s.barColor || "#d32f2f";
+      document.getElementById("autoEnabled").checked = Boolean(s.autoEnabled);
+      document.getElementById("autoText").value = s.autoText || "";
 
-      const prods = document.getElementById("prods");
-      prods.replaceChildren();
-      (db.products || []).forEach((p, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td></td><td>${Number(p.price).toFixed(3)}</td><td>${p.stock}</td><td></td>`;
-        tr.children[0].textContent = p.name;
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "btn secondary";
-        del.textContent = "حذف";
-        del.addEventListener("click", async () => { db.products.splice(idx, 1); await save(); });
-        tr.children[3].appendChild(del);
-        prods.appendChild(tr);
-      });
+      document.getElementById("prodRows").innerHTML = (db.products || []).map((p, i) => `
+        <tr><td>${esc(p.name)}</td><td>${esc(p.price)}</td><td>${esc(p.stock)}</td>
+        <td><button class="danger" onclick="delItem('products',${i})">حذف</button></td></tr>`).join("");
 
-      const discs = document.getElementById("discs");
-      discs.textContent = (db.discounts || []).map(d => `${d.code} (-${Number(d.amount).toFixed(3)})`).join(" | ") || "لا توجد أكواد";
+      document.getElementById("discRows").innerHTML = (db.discounts || []).map((d, i) => `
+        <tr><td>${esc(d.code)}</td><td>${esc(d.amount)}</td>
+        <td><button class="danger" onclick="delItem('discounts',${i})">حذف</button></td></tr>`).join("");
 
-      const orders = document.getElementById("orders");
-      orders.replaceChildren();
-      (db.orders || []).forEach((o, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td>#${o.num}</td><td></td><td></td><td>${o.total}</td><td></td><td></td>`;
-        tr.children[1].textContent = o.name;
-        tr.children[2].textContent = o.phone;
-        const sel = document.createElement("select");
-        ["قيد التنفيذ", "تم التنفيذ", "ملغي"].forEach(st => {
-          const opt = document.createElement("option");
-          opt.value = st;
-          opt.textContent = st;
-          if (o.status === st) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.addEventListener("change", async () => { db.orders[idx].status = sel.value; await save(); });
-        tr.children[4].appendChild(sel);
+      document.getElementById("pageRows").innerHTML = (db.pages || []).map((p, i) => `
+        <tr><td>${esc(p.title)}</td>
+        <td><button class="danger" onclick="delItem('pages',${i})">حذف</button></td></tr>`).join("");
 
-        const openBtn = document.createElement("button");
-        openBtn.type = "button";
-        openBtn.className = "btn secondary";
-        openBtn.textContent = "دردشة";
-        openBtn.addEventListener("click", () => {
-          if (o.chatId) {
-            selectedChatId = o.chatId;
-            renderChats();
-          }
-        });
-        tr.children[5].appendChild(openBtn);
-        orders.appendChild(tr);
-      });
+      document.getElementById("orderRows").innerHTML = (db.orders || []).slice().reverse().map(o => `
+        <tr><td>#${esc(o.num)}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${esc(o.total)}</td><td>${esc(o.status)}</td></tr>`).join("");
 
-      renderChats();
+      document.getElementById("custRows").innerHTML = (db.customers || []).map(c => `
+        <tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td><td>${esc(c.chatId)}</td></tr>`).join("");
+
+      const chatIds = [...new Set((db.messages || []).map(m => m.chatId).filter(Boolean))];
+      const sel = document.getElementById("chatSelect");
+      const prev = sel.value;
+      sel.innerHTML = chatIds.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join("");
+      if (prev && chatIds.includes(prev)) sel.value = prev;
+      renderChat();
     }
 
-    function renderChats() {
-      const ids = getChatIds();
-      if (!selectedChatId && ids.length) selectedChatId = ids[ids.length - 1];
-
-      const list = document.getElementById("chat-list");
-      list.replaceChildren();
-      if (!ids.length) {
-        list.textContent = "لا توجد محادثات بعد";
-      } else {
-        ids.slice().reverse().forEach(id => {
-          const item = document.createElement("div");
-          item.className = `chat-item ${id === selectedChatId ? "active" : ""}`;
-          item.textContent = getChatTitle(id);
-          item.addEventListener("click", () => {
-            selectedChatId = id;
-            renderChats();
-          });
-          list.appendChild(item);
-        });
-      }
-
-      const label = document.getElementById("selected-chat-label");
-      label.textContent = selectedChatId ? `المحادثة الحالية: ${getChatTitle(selectedChatId)}` : "اختر محادثة من القائمة";
-
-      const box = document.getElementById("chat");
-      box.replaceChildren();
-      const msgs = (db.messages || []).filter(m => m.chatId && m.chatId === selectedChatId);
-      msgs.forEach(m => {
-        const div = document.createElement("div");
-        div.className = `m ${m.sender === "admin" ? "admin" : "customer"}`;
-        div.textContent = m.text;
-        box.appendChild(div);
-      });
-    }
-
-    document.getElementById("save-pin").addEventListener("click", async () => {
+    async function saveSettings() {
       db.settings = db.settings || {};
-      db.settings.adminPin = document.getElementById("admin-pin").value;
-      sessionStorage.setItem("shobox_admin_ok", "1");
-      await save();
-      alert("تم تحديث رمز اللوحة");
-    });
+      db.settings.storeName = document.getElementById("storeName").value.trim();
+      db.settings.heroTitle = document.getElementById("heroTitle").value.trim();
+      db.settings.barColor = document.getElementById("barColor").value;
+      db.settings.autoEnabled = document.getElementById("autoEnabled").checked;
+      db.settings.autoText = document.getElementById("autoText").value.trim();
+      const newPin = document.getElementById("newPin").value;
+      if (newPin) db.settings.adminPin = newPin;
+      document.getElementById("newPin").value = "";
+      await saveDb("تم حفظ الإعدادات");
+    }
 
-    document.getElementById("save-settings").addEventListener("click", async () => {
-      db.settings = {
-        ...(db.settings || {}),
-        storeName: document.getElementById("sname").value.trim() || "شوبوكس",
-        heroTitle: document.getElementById("hero").value.trim() || "تسوق أكثر وبسعر أقل",
-        heroSubtitle: document.getElementById("hero-sub").value.trim(),
-        heroButtonText: document.getElementById("hero-btn").value.trim() || "تسوق الآن",
-        heroBgColor: document.getElementById("hero-bg").value || "#ffffff",
-        heroTextColor: document.getElementById("hero-color").value || "#222222",
-        heroBgImage: document.getElementById("hero-img").value.trim(),
-        barColor: document.getElementById("color").value || "#d32f2f",
-        autoEnabled: document.getElementById("auto-on").checked,
-        autoText: document.getElementById("auto-text").value.trim()
-      };
-      await save();
-      alert("تم الحفظ");
-    });
-
-    document.getElementById("add-page").addEventListener("click", async () => {
-      const title = document.getElementById("page-title").value.trim();
-      const rawSlug = document.getElementById("page-slug").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
-      const content = document.getElementById("page-body").value;
-      if (!title || !rawSlug) return alert("أدخل عنوان الصفحة والمعرف بالإنجليزية");
-      ensurePages();
-      if (db.pages.some(p => p.id === rawSlug)) return alert("المعرف مستخدم مسبقاً");
-      db.pages.push({ id: rawSlug, title, visible: true, builtIn: false, content });
-      document.getElementById("page-title").value = "";
-      document.getElementById("page-slug").value = "";
-      document.getElementById("page-body").value = "";
-      await save();
-    });
-
-    document.getElementById("add-prod").addEventListener("click", async () => {
-      const name = document.getElementById("pname").value.trim();
-      const price = Number(document.getElementById("pprice").value);
-      const stock = Number(document.getElementById("pstock").value);
+    async function addProduct() {
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value);
+      const stock = parseInt(document.getElementById("prodStock").value, 10);
       if (!name || isNaN(price) || isNaN(stock)) return;
-      db.products = db.products || [];
       db.products.push({ id: Date.now(), name, price, stock });
-      document.getElementById("pname").value = "";
-      document.getElementById("pprice").value = "";
-      document.getElementById("pstock").value = "";
-      await save();
-    });
+      await saveDb("تمت إضافة المنتج");
+    }
 
-    document.getElementById("add-disc").addEventListener("click", async () => {
-      const code = document.getElementById("dcode").value.trim();
-      const amount = Number(document.getElementById("damount").value);
+    async function addDiscount() {
+      const code = document.getElementById("discCode").value.trim().toUpperCase();
+      const amount = Number(document.getElementById("discAmount").value);
       if (!code || isNaN(amount)) return;
-      db.discounts = db.discounts || [];
       db.discounts.push({ code, amount });
-      document.getElementById("dcode").value = "";
-      document.getElementById("damount").value = "";
-      await save();
-    });
+      await saveDb("تمت إضافة الخصم");
+    }
 
-    document.getElementById("send-reply").addEventListener("click", async () => {
-      const inp = document.getElementById("reply");
-      if (!inp.value.trim() || !selectedChatId) return;
-      db.messages = db.messages || [];
-      db.messages.push({ chatId: selectedChatId, sender: "admin", text: inp.value.trim() });
-      inp.value = "";
-      await save();
-    });
+    async function addPage() {
+      const title = document.getElementById("pageTitle").value.trim();
+      const content = document.getElementById("pageContent").value.trim();
+      if (!title) return;
+      db.pages.push({ id: Date.now(), title, content });
+      await saveDb("تمت إضافة الصفحة");
+    }
 
-    setInterval(load, 2500);
-    load();
+    async function delItem(key, idx) {
+      db[key].splice(idx, 1);
+      await saveDb("تم الحذف");
+    }
+
+    function renderChat() {
+      const cid = document.getElementById("chatSelect").value;
+      const box = document.getElementById("chatBox");
+      const list = (db.messages || []).filter(m => m.chatId === cid);
+      box.innerHTML = list.map(m => `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}"><strong>${m.sender === "admin" ? "الإدارة" : "العميل"}:</strong> ${esc(m.text)}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendReply() {
+      const cid = document.getElementById("chatSelect").value;
+      const input = document.getElementById("chatReply");
+      const text = input.value.trim();
+      if (!cid || !text) return;
+      db.messages.push({ chatId: cid, sender: "admin", text });
+      input.value = "";
+      await saveDb("تم إرسال الرد");
+    }
+
+    if (getToken()) loadAdminDb();
   </script>
 </body>
 </html>
+  
+     
+    
+   
+       
+
+       
+   
+    
+
+       
+
+
+
+     
+  
+
+   
+
+  
 
 
  
