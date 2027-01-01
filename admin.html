@@ -14,7 +14,6 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #111827; }
 
-    /* نفس شريط المستخدم العلوي */
     header {
       background: var(--bar);
       color: #fff;
@@ -22,27 +21,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 40;
     }
     .brand { font-size: 20px; font-weight: 800; white-space: nowrap; }
-    .nav { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
     .nav button {
       background: transparent;
       color: #fff;
       border: 0;
       padding: 4px 0;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       opacity: .92;
     }
-    .nav button:hover,
     .nav button.active { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+    .pill-btn {
+      background: #111827 !important;
+      color: #fff !important;
+      padding: 6px 12px !important;
+      border-radius: 999px;
+      text-decoration: none !important;
+    }
+    .pill-btn.on { background: #fff !important; color: #111827 !important; }
 
-    /* شاشة الدخول الآمنة */
     #loginGate {
       min-height: calc(100vh - 58px);
       display: flex;
@@ -61,7 +66,6 @@
       box-shadow: 0 8px 28px rgba(0,0,0,.06);
     }
 
-    /* نفس واجهة المستخدم الرئيسية */
     .hero {
       background: var(--hero-bg);
       color: var(--hero-text);
@@ -87,528 +91,500 @@
       cursor: pointer;
     }
 
-    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 72px; }
+    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 80px; }
     .view { display: none; }
     .view.active { display: block; }
     .section-title { font-size: 23px; font-weight: 800; margin: 0 0 16px; }
-
     .box { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fff; margin-bottom: 18px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-    .prod {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      background: #fff;
-    }
-    .price { font-size: 17px; font-weight: 800; color: var(--bar); }
-    .stock { font-size: 13px; color: #6b7280; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .prod { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: #fff; }
+    .price { font-size: 17px; font-weight: 800; color: var(--bar); margin-top: 8px; }
 
-    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    /* وضع التحديد البصري */
+    body.edit-mode [data-editable] {
+      outline: 2px dashed rgba(211, 47, 47, .65);
+      outline-offset: 3px;
+      cursor: crosshair !important;
+    }
+    body.edit-mode .selected-el {
+      outline: 3px solid #111827 !important;
+      background-color: rgba(254, 242, 242, .65) !important;
+    }
+
+    /* شريط أدوات العنصر المحدد */
+    #inspector {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      width: min(370px, calc(100vw - 36px));
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.18);
+      padding: 16px;
+      z-index: 60;
+      display: none;
+    }
+    #inspector.open { display: block; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     input, textarea, select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-size: 14px;
       font-family: inherit;
     }
-    button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
     button.dark { background: #111827; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
-    button.danger { background: #b91c1c; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
-    button.ghost { background: #fff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+    button.danger { background: #b91c1c; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #fff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
 
-    /* دردشة الزبائن: قائمة الزبائن + رد خاص لكل زبون */
-    .chat-layout { display: grid; grid-template-columns: 290px 1fr; gap: 16px; }
+    /* دردشة الزبائن */
+    .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
     @media (max-width: 820px) { .chat-layout { grid-template-columns: 1fr; } }
-    .cust-list { border: 1px solid var(--border); border-radius: 10px; max-height: 460px; overflow-y: auto; }
-    .cust-item { padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; text-align: right; background: #fff; width: 100%; border-left: 0; border-right: 0; border-top: 0; }
+    .cust-list { border: 1px solid var(--border); border-radius: 10px; max-height: 450px; overflow-y: auto; }
+    .cust-item { width: 100%; text-align: right; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--border); background: #fff; cursor: pointer; }
     .cust-item.active { background: #fef2f2; border-right: 4px solid var(--bar); }
-    .msg-box { height: 340px; overflow-y: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .msg { padding: 9px 12px; border-radius: 10px; font-size: 14px; max-width: 82%; white-space: pre-wrap; }
+    .msg-box { height: 340px; overflow-y: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 9px 12px; border-radius: 10px; max-width: 82%; white-space: pre-wrap; }
     .msg.admin { background: #fee2e2; align-self: flex-start; }
     .msg.customer { background: #e5e7eb; align-self: flex-end; }
-
-    .order-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
-    .err { color: #b91c1c; font-size: 14px; font-weight: 700; }
-    .ok { color: #047857; font-size: 14px; font-weight: 700; }
+    .err { color: #b91c1c; font-weight: 700; font-size: 13px; }
+    .ok { color: #047857; font-weight: 700; font-size: 13px; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand" id="storeTitle">شوبوكس</div>
+<body class="edit-mode">
+  <header id="topHeader" data-editable="header">
+    <div class="brand" id="storeTitle" data-editable="storeName">شوبوكس</div>
     <nav class="nav" id="navTabs" style="display:none;">
       <button class="active" data-view="home" onclick="switchView('home')">الرئيسية</button>
       <button data-view="products" onclick="switchView('products')">المنتجات</button>
       <span id="dynamicNav" style="display:contents;"></span>
-      <button data-view="orders" onclick="switchView('orders')">الطلبات (<span id="ordersCount">0</span>)</button>
       <button data-view="chat" onclick="switchView('chat')">الدردشة</button>
-      <button data-view="manage" onclick="switchView('manage')">التحكم الكامل</button>
+      <button data-view="pagesMgr" onclick="switchView('pagesMgr')">الصفحات والطلبات</button>
+      <button id="editToggleBtn" class="pill-btn on" onclick="toggleEditMode()">وضع التحديد: مفعل</button>
+      <button onclick="saveAllDb()">حفظ الكل</button>
       <button onclick="logoutAdmin()">خروج</button>
     </nav>
   </header>
 
-  <!-- بوابة الدخول الآمنة -->
   <section id="loginGate">
     <div class="login-card">
       <h2 style="margin-top:0;">دخول الإدارة</h2>
-      <label for="pinInput" style="display:block;font-size:13px;margin-bottom:6px;">رمز PIN</label>
       <input id="pinInput" type="password" autocomplete="current-password" placeholder="أدخل رمز PIN" onkeydown="if(event.key==='Enter')loginAdmin()" />
       <button class="primary" style="width:100%;" onclick="loginAdmin()">دخول</button>
       <div id="loginError" class="err" style="margin-top:10px;"></div>
     </div>
   </section>
 
-  <!-- الواجهة الرئيسية المطابقة لنسخة المستخدم -->
-  <section class="hero view" id="view-home">
-    <h1 id="heroTitle">تسوق أكثر وبسعر أقل</h1>
-    <button class="cta" id="heroBtn" onclick="switchView('products')">تسوق الآن</button>
+  <section class="hero view" id="view-home" data-editable="heroBg">
+    <h1 id="heroTitle" data-editable="heroTitle">تسوق أكثر وبسعر أقل</h1>
+    <button class="cta" id="heroBtn" data-editable="heroBtn" onclick="handleHeroClick()">تسوق الآن</button>
   </section>
 
   <main id="mainWrap" style="display:none;">
-    <!-- المنتجات + التعديل السريع -->
     <section id="view-products" class="view">
-      <h2 class="section-title">المنتجات</h2>
-      <div class="box">
-        <h3 style="margin-top:0;">إضافة منتج جديد</h3>
-        <div class="row2">
-          <input id="newProdName" placeholder="اسم المنتج" />
-          <input id="newProdPrice" type="number" step="0.001" placeholder="السعر (ر.ع)" />
-          <input id="newProdStock" type="number" placeholder="الكمية المتوفرة" />
-        </div>
-        <button class="primary" onclick="addProduct()">إضافة المنتج</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <h2 class="section-title" id="productsHeading" data-editable="productsHeading">المنتجات</h2>
+        <button class="ghost" onclick="addProductQuick()">+ إضافة منتج</button>
       </div>
       <div id="productsGrid" class="grid"></div>
     </section>
 
-    <!-- الصفحات الديناميكية -->
     <section id="view-page" class="view">
-      <div class="box">
-        <h2 class="section-title" id="pageTitle"></h2>
-        <div id="pageContent" style="white-space:pre-wrap;line-height:1.8;"></div>
+      <div class="box" id="customPageBox" data-editable="pageBox">
+        <h2 class="section-title" id="pageTitle" data-editable="pageTitle"></h2>
+        <div id="pageContent" data-editable="pageContent" style="white-space:pre-wrap;line-height:1.9;"></div>
       </div>
     </section>
 
-    <!-- الطلبات -->
-    <section id="view-orders" class="view">
-      <h2 class="section-title">الطلبات</h2>
-      <div id="ordersList"></div>
-    </section>
-
-    <!-- الدردشة: رد خاص لكل زبون -->
     <section id="view-chat" class="view">
-      <h2 class="section-title">الدردشة مع الزبائن</h2>
+      <h2 class="section-title">دردشة الزبائن (رد خاص لكل زبون)</h2>
       <div class="chat-layout">
         <div class="cust-list" id="customersList"></div>
         <div class="box" style="margin:0;">
-          <div id="activeChatHeader" style="font-weight:800;margin-bottom:10px;">اختر زبوناً للرد عليه</div>
+          <div id="activeChatHeader" style="font-weight:800;margin-bottom:10px;">اختر زبوناً</div>
           <div id="chatBox" class="msg-box"></div>
           <div style="display:flex;gap:8px;">
-            <input id="adminReplyText" style="margin:0;" placeholder="اكتب ردك الخاص لهذا الزبون..." onkeydown="if(event.key==='Enter')sendAdminReply()" />
-            <button class="primary" onclick="sendAdminReply()">إرسال</button>
+            <input id="replyInput" style="margin:0;" placeholder="اكتب ردك الخاص لهذا الزبون..." onkeydown="if(event.key==='Enter')sendReply()" />
+            <button class="primary" onclick="sendReply()">إرسال</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- التحكم الكامل (الهوية، الصفحات، الخصومات، PIN) -->
-    <section id="view-manage" class="view">
+    <section id="view-pagesMgr" class="view">
       <div class="box">
-        <h2 class="section-title">إعدادات المتجر والواجهة</h2>
+        <h2 class="section-title">إضافة صفحات جديدة (مقترحات، آراء، شكاوى...)</h2>
         <div class="row2">
-          <input id="setStoreName" placeholder="اسم المتجر" />
-          <input id="setHeroTitle" placeholder="عنوان الواجهة" />
-          <input id="setHeroBtn" placeholder="نص زر الواجهة" />
-          <input id="setBarColor" placeholder="لون الشريط (مثال: #d32f2f)" />
-          <input id="setHeroBg" placeholder="لون خلفية الواجهة (مثال: #ffffff)" />
-          <input id="setHeroImg" placeholder="رابط صورة خلفية الواجهة (اختياري)" />
+          <input id="newPageTitle" placeholder="اسم الصفحة (مثال: المقترحات / الآراء / الشكاوى)" />
+          <input id="newPageSlug" placeholder="الرابط المختصر (مثال: suggestions)" />
         </div>
-        <button class="primary" onclick="saveSettings()">حفظ الإعدادات</button>
-        <div id="manageFeedback" style="margin-top:10px;"></div>
+        <textarea id="newPageContent" rows="4" placeholder="محتوى الصفحة الافتراضي"></textarea>
+        <button class="primary" onclick="createNewPage()">إضافة صفحة للقائمة</button>
+        <div id="pagesListAdmin" style="margin-top:14px;"></div>
       </div>
 
       <div class="box">
-        <h3 style="margin-top:0;">الصفحات الإضافية (مثل: جيمنج)</h3>
-        <div id="pagesEditor"></div>
-        <button class="ghost" onclick="addPageRow()">+ إضافة صفحة</button>
-        <button class="primary" onclick="savePages()">حفظ الصفحات</button>
-      </div>
-
-      <div class="box">
-        <h3 style="margin-top:0;">أكواد الخصم</h3>
-        <div id="discountsEditor"></div>
-        <button class="ghost" onclick="addDiscountRow()">+ إضافة كود خصم</button>
-        <button class="primary" onclick="saveDiscounts()">حفظ الخصومات</button>
+        <h3 style="margin-top:0;">الطلبات</h3>
+        <div id="ordersList"></div>
       </div>
 
       <div class="box">
         <h3 style="margin-top:0;">تغيير رمز PIN الإدارة</h3>
-        <input id="newPinInput" type="password" placeholder="رمز PIN الجديد (4 أرقام أو أكثر)" />
-        <button class="dark" onclick="changeAdminPin()">تحديث رمز PIN</button>
+        <input id="newPinInput" type="password" placeholder="رمز PIN الجديد" />
+        <button class="dark" onclick="changePin()">تحديث الرمز</button>
+        <div id="statusMsg" style="margin-top:10px;"></div>
       </div>
     </section>
   </main>
 
+  <!-- لوحة تحرير العنصر المحدد -->
+  <aside id="inspector">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="inspLabel">تحرير العنصر</strong>
+      <button class="ghost" style="padding:4px 9px;" onclick="closeInspector()">إغلاق</button>
+    </div>
+    <div id="inspTextWrap">
+      <label style="font-size:12px;">النص</label>
+      <textarea id="inspText" rows="3"></textarea>
+    </div>
+    <div class="row2">
+      <div>
+        <label style="font-size:12px;">لون الخلفية</label>
+        <input id="inspBg" type="color" style="height:38px;padding:2px;" />
+      </div>
+      <div>
+        <label style="font-size:12px;">لون النص</label>
+        <input id="inspColor" type="color" style="height:38px;padding:2px;" />
+      </div>
+    </div>
+    <div id="inspImgWrap">
+      <label style="font-size:12px;">رابط صورة خلفية (اختياري)</label>
+      <input id="inspImg" placeholder="https://..." />
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+      <button class="primary" style="flex:1;" onclick="applyInspector()">تطبيق</button>
+      <button class="danger" onclick="deleteSelectedElement()">حذف / إخفاء</button>
+    </div>
+  </aside>
+
   <script>
     const TOKEN_KEY = "shobox_admin_token";
     let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
-    let db = { settings: {}, products: [], discounts: [], pages: [], orders: [], chats: {} };
+    let editMode = true;
+    let selectedTarget = null;
     let currentView = "home";
     let activePageIdx = 0;
     let activeChatId = null;
+    let db = { settings: {}, products: [], pages: [], orders: [], chats: {} };
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-    function authHeaders() {
-      return {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + adminToken,
-        "X-Admin-Token": adminToken
-      };
-    }
+    const authHeaders = () => ({ "Content-Type": "application/json", "Authorization": "Bearer " + adminToken, "X-Admin-Token": adminToken });
 
     async function loginAdmin() {
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
       const pin = document.getElementById("pinInput").value.trim();
-      if (!pin) { errEl.textContent = "أدخل رمز PIN"; return; }
-
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin })
-      });
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+      const res = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) {
-        errEl.textContent = data.error || "فشل تسجيل الدخول";
-        return;
-      }
+      if (!res.ok || !data.token) { err.textContent = data.error || "فشل الدخول"; return; }
       adminToken = data.token;
       sessionStorage.setItem(TOKEN_KEY, adminToken);
-      document.getElementById("pinInput").value = "";
-      showDashboard();
-      await loadAdminDb();
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("navTabs").style.display = "flex";
+      await loadDb();
+      switchView("home");
     }
 
     function logoutAdmin() {
       adminToken = "";
       sessionStorage.removeItem(TOKEN_KEY);
+      closeInspector();
       document.getElementById("navTabs").style.display = "none";
       document.getElementById("mainWrap").style.display = "none";
       document.getElementById("view-home").classList.remove("active");
       document.getElementById("loginGate").style.display = "flex";
     }
 
-    function showDashboard() {
-      document.getElementById("loginGate").style.display = "none";
-      document.getElementById("navTabs").style.display = "flex";
-      switchView(currentView, activePageIdx);
+    async function loadDb() {
+      const res = await fetch("/api/admin/db", { headers: authHeaders(), cache: "no-store" });
+      if (res.status === 401 || res.status === 403 || res.status === 503) { logoutAdmin(); return; }
+      db = await res.json();
+      renderAll();
     }
 
-    function switchView(view, pageIdx = 0) {
+    async function saveAllDb(msg = "تم حفظ جميع التعديلات") {
+      const res = await fetch("/api/admin/db", { method: "POST", headers: authHeaders(), body: JSON.stringify(db) });
+      const el = document.getElementById("statusMsg");
+      if (el) el.innerHTML = res.ok ? `<span class="ok">${esc(msg)}</span>` : `<span class="err">تعذر الحفظ</span>`;
+      if (res.ok) await loadDb();
+    }
+
+    function toggleEditMode() {
+      editMode = !editMode;
+      document.body.classList.toggle("edit-mode", editMode);
+      const btn = document.getElementById("editToggleBtn");
+      btn.textContent = editMode ? "وضع التحديد: مفعل" : "وضع التحديد: متوقف";
+      btn.classList.toggle("on", editMode);
+      if (!editMode) closeInspector();
+    }
+
+    function switchView(view, idx = 0) {
       if (!adminToken) return;
       currentView = view;
-      activePageIdx = pageIdx;
-
+      activePageIdx = idx;
       const isHome = view === "home";
       document.getElementById("view-home").classList.toggle("active", isHome);
       document.getElementById("mainWrap").style.display = isHome ? "none" : "block";
-
       document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
       if (!isHome) document.getElementById("view-" + view).classList.add("active");
-
-      document.querySelectorAll("#navTabs button").forEach(b => b.classList.remove("active"));
-      const sel = view === "page" ? `#navTabs button[data-view="page"][data-page="${pageIdx}"]` : `#navTabs button[data-view="${view}"]`;
-      document.querySelector(sel)?.classList.add("active");
-
-      if (view === "page") {
-        const p = (db.pages || [])[pageIdx];
-        document.getElementById("pageTitle").textContent = p ? p.title : "";
-        document.getElementById("pageContent").textContent = p ? p.content : "";
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (view === "page") renderActivePage();
     }
 
-    async function loadAdminDb() {
-      if (!adminToken) return;
-      const res = await fetch("/api/admin/db", { headers: authHeaders(), cache: "no-store" });
-      if (res.status === 401 || res.status === 403 || res.status === 503) {
-        logoutAdmin();
-        return;
-      }
-      db = await res.json();
-      applyTheme(db.settings || {});
-      renderProducts();
-      renderOrders();
-      renderCustomers();
-      renderManageForms();
+    function handleHeroClick() {
+      if (editMode) return;
+      switchView("products");
     }
 
-    function applyTheme(s) {
-      const root = document.documentElement.style;
-      if (s.barColor) root.setProperty("--bar", s.barColor);
-      if (s.heroBgColor) root.setProperty("--hero-bg", s.heroBgColor);
-      if (s.heroTextColor) root.setProperty("--hero-text", s.heroTextColor);
-
-      const hero = document.getElementById("view-home");
-      hero.style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
-
+    function renderAll() {
+      const s = db.settings || {};
+      if (s.barColor) document.documentElement.style.setProperty("--bar", s.barColor);
+      if (s.heroBgColor) document.documentElement.style.setProperty("--hero-bg", s.heroBgColor);
+      if (s.heroTextColor) document.documentElement.style.setProperty("--hero-text", s.heroTextColor);
       document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
       document.getElementById("heroTitle").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
       document.getElementById("heroBtn").textContent = s.heroButtonText || "تسوق الآن";
+      document.getElementById("heroBtn").style.display = s.hideHeroBtn ? "none" : "";
+      document.getElementById("view-home").style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
 
-      const dyn = document.getElementById("dynamicNav");
-      dyn.innerHTML = (db.pages || []).map((p, idx) =>
-        `<button data-view="page" data-page="${idx}" onclick="switchView('page',${idx})">${esc(p.title)}</button>`
+      document.getElementById("dynamicNav").innerHTML = (db.pages || []).map((p, i) =>
+        `<button onclick="switchView('page',${i})">${esc(p.title)}</button>`
       ).join("");
-      switchView(currentView, activePageIdx);
-    }
 
-    async function saveDb(nextDb, feedbackMsg = "تم الحفظ") {
-      const res = await fetch("/api/admin/db", {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify(nextDb)
-      });
-      const fb = document.getElementById("manageFeedback");
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        fb.innerHTML = `<span class="err">${esc(d.error || "تعذر الحفظ")}</span>`;
-        return;
-      }
-      fb.innerHTML = `<span class="ok">${esc(feedbackMsg)}</span>`;
-      await loadAdminDb();
-    }
-
-    function renderProducts() {
-      const grid = document.getElementById("productsGrid");
-      grid.innerHTML = (db.products || []).map(p => `
-        <div class="prod">
-          <div>
-            <input value="${esc(p.name)}" id="pname_${p.id}" placeholder="اسم المنتج" />
-            <input type="number" step="0.001" value="${esc(p.price)}" id="pprice_${p.id}" placeholder="السعر" />
-            <input type="number" value="${esc(p.stock)}" id="pstock_${p.id}" placeholder="المخزون" />
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="dark" style="flex:1;" onclick="updateProduct(${p.id})">حفظ</button>
-            <button class="danger" onclick="deleteProduct(${p.id})">حذف</button>
-          </div>
+      document.getElementById("productsGrid").innerHTML = (db.products || []).map((p, i) => `
+        <div class="prod" data-editable="product" data-idx="${i}">
+          <div style="font-weight:800;">${esc(p.name)}</div>
+          <div class="price">${Number(p.price || 0).toFixed(3)} ر.ع</div>
         </div>
       `).join("");
+
+      renderActivePage();
+      renderPagesManager();
+      renderOrders();
+      renderChats();
     }
 
-    async function addProduct() {
-      const name = document.getElementById("newProdName").value.trim();
-      const price = Number(document.getElementById("newProdPrice").value);
-      const stock = Number(document.getElementById("newProdStock").value || 0);
-      if (!name || isNaN(price)) return;
-      const next = structuredClone(db);
-      const nextId = Math.max(0, ...(next.products || []).map(x => Number(x.id) || 0)) + 1;
-      next.products.push({ id: nextId, name, price, stock });
-      document.getElementById("newProdName").value = "";
-      document.getElementById("newProdPrice").value = "";
-      document.getElementById("newProdStock").value = "";
-      await saveDb(next, "تمت إضافة المنتج");
+    function renderActivePage() {
+      const p = (db.pages || [])[activePageIdx];
+      document.getElementById("pageTitle").textContent = p ? p.title : "";
+      document.getElementById("pageContent").textContent = p ? p.content : "";
+      const box = document.getElementById("customPageBox");
+      if (p) {
+        box.style.backgroundColor = p.bgColor || "#ffffff";
+        box.style.color = p.textColor || "#111827";
+      }
     }
 
-    async function updateProduct(id) {
-      const next = structuredClone(db);
-      const prod = next.products.find(x => x.id === id);
-      if (!prod) return;
-      prod.name = document.getElementById("pname_" + id).value.trim() || prod.name;
-      prod.price = Number(document.getElementById("pprice_" + id).value);
-      prod.stock = Number(document.getElementById("pstock_" + id).value);
-      await saveDb(next, "تم تحديث المنتج");
+    /* التحديد البصري لأي عنصر */
+    document.addEventListener("click", (e) => {
+      if (!editMode || !adminToken) return;
+      if (e.target.closest("#inspector") || e.target.closest("#navTabs")) return;
+      const el = e.target.closest("[data-editable]");
+      if (!el) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (selectedTarget && selectedTarget.el) selectedTarget.el.classList.remove("selected-el");
+      el.classList.add("selected-el");
+
+      const kind = el.dataset.editable;
+      const idx = Number(el.dataset.idx ?? -1);
+      selectedTarget = { el, kind, idx };
+      openInspector(kind, idx, el);
+    }, true);
+
+    function openInspector(kind, idx, el) {
+      const insp = document.getElementById("inspector");
+      const textWrap = document.getElementById("inspTextWrap");
+      const imgWrap = document.getElementById("inspImgWrap");
+      const textInput = document.getElementById("inspText");
+      const bgInput = document.getElementById("inspBg");
+      const colorInput = document.getElementById("inspColor");
+      const imgInput = document.getElementById("inspImg");
+
+      document.getElementById("inspLabel").textContent = "تحرير: " + kind;
+      textWrap.style.display = kind === "heroBg" ? "none" : "block";
+      imgWrap.style.display = kind === "heroBg" ? "block" : "none";
+
+      if (kind === "product" && db.products[idx]) {
+        textInput.value = db.products[idx].name || "";
+      } else if (kind === "pageTitle" && db.pages[activePageIdx]) {
+        textInput.value = db.pages[activePageIdx].title || "";
+      } else if (kind === "pageContent" && db.pages[activePageIdx]) {
+        textInput.value = db.pages[activePageIdx].content || "";
+      } else {
+        textInput.value = el.textContent.trim();
+      }
+
+      bgInput.value = "#ffffff";
+      colorInput.value = "#111827";
+      imgInput.value = (db.settings && db.settings.heroBgImage) || "";
+      insp.classList.add("open");
     }
 
-    async function deleteProduct(id) {
-      const next = structuredClone(db);
-      next.products = next.products.filter(x => x.id !== id);
-      await saveDb(next, "تم حذف المنتج");
+    function closeInspector() {
+      document.getElementById("inspector").classList.remove("open");
+      if (selectedTarget && selectedTarget.el) selectedTarget.el.classList.remove("selected-el");
+      selectedTarget = null;
+    }
+
+    function applyInspector() {
+      if (!selectedTarget) return;
+      const { kind, idx } = selectedTarget;
+      const txt = document.getElementById("inspText").value;
+      const bg = document.getElementById("inspBg").value;
+      const col = document.getElementById("inspColor").value;
+      const img = document.getElementById("inspImg").value.trim();
+
+      db.settings = db.settings || {};
+      if (kind === "storeName") db.settings.storeName = txt;
+      else if (kind === "header") db.settings.barColor = bg;
+      else if (kind === "heroBg") { db.settings.heroBgColor = bg; db.settings.heroBgImage = img; }
+      else if (kind === "heroTitle") { db.settings.heroTitle = txt; db.settings.heroTextColor = col; }
+      else if (kind === "heroBtn") { db.settings.heroButtonText = txt; db.settings.hideHeroBtn = false; }
+      else if (kind === "product" && db.products[idx]) db.products[idx].name = txt;
+      else if (kind === "pageTitle" && db.pages[activePageIdx]) db.pages[activePageIdx].title = txt;
+      else if (kind === "pageContent" && db.pages[activePageIdx]) db.pages[activePageIdx].content = txt;
+      else if (kind === "pageBox" && db.pages[activePageIdx]) { db.pages[activePageIdx].bgColor = bg; db.pages[activePageIdx].textColor = col; }
+
+      renderAll();
+      saveAllDb("تم تطبيق وحفظ التعديل");
+    }
+
+    function deleteSelectedElement() {
+      if (!selectedTarget) return;
+      const { kind, idx } = selectedTarget;
+      db.settings = db.settings || {};
+      if (kind === "heroBtn") db.settings.hideHeroBtn = true;
+      else if (kind === "heroBg") { db.settings.heroBgImage = ""; db.settings.heroBgColor = "#ffffff"; }
+      else if (kind === "product" && idx >= 0) db.products.splice(idx, 1);
+      else if ((kind === "pageBox" || kind === "pageTitle" || kind === "pageContent") && db.pages[activePageIdx]) {
+        db.pages.splice(activePageIdx, 1);
+        activePageIdx = 0;
+        switchView("home");
+      }
+      closeInspector();
+      renderAll();
+      saveAllDb("تم حذف العنصر وحفظ التغيير");
+    }
+
+    function addProductQuick() {
+      const name = prompt("اسم المنتج الجديد:");
+      if (!name) return;
+      const price = Number(prompt("السعر:", "1") || 0);
+      db.products = db.products || [];
+      db.products.push({ id: Date.now(), name, price, stock: 10 });
+      renderAll();
+      saveAllDb("تمت إضافة المنتج");
+    }
+
+    function createNewPage() {
+      const title = document.getElementById("newPageTitle").value.trim();
+      const slug = document.getElementById("newPageSlug").value.trim() || ("page-" + Date.now());
+      const content = document.getElementById("newPageContent").value;
+      if (!title) return;
+      db.pages = db.pages || [];
+      db.pages.push({ title, slug, content, bgColor: "#ffffff", textColor: "#111827" });
+      document.getElementById("newPageTitle").value = "";
+      document.getElementById("newPageSlug").value = "";
+      document.getElementById("newPageContent").value = "";
+      renderAll();
+      saveAllDb("تمت إضافة الصفحة الجديدة");
+    }
+
+    function renderPagesManager() {
+      const box = document.getElementById("pagesListAdmin");
+      box.innerHTML = (db.pages || []).map((p, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;">
+          <strong>${esc(p.title)}</strong>
+          <div style="display:flex;gap:8px;">
+            <button class="ghost" onclick="switchView('page',${i})">فتح</button>
+            <button class="danger" onclick="removePage(${i})">حذف</button>
+          </div>
+        </div>
+      `).join("") || "لا توجد صفحات إضافية.";
+    }
+
+    function removePage(i) {
+      db.pages.splice(i, 1);
+      renderAll();
+      saveAllDb("تم حذف الصفحة");
     }
 
     function renderOrders() {
       const orders = db.orders || [];
-      document.getElementById("ordersCount").textContent = orders.length;
-      const el = document.getElementById("ordersList");
-      if (!orders.length) { el.innerHTML = '<div class="box">لا توجد طلبات بعد.</div>'; return; }
-      el.innerHTML = orders.slice().reverse().map(o => `
-        <div class="order-card">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <strong>طلب #${esc(o.orderNum || o.id)}</strong>
-            <span>${esc(o.status || "جديد")}</span>
-          </div>
-          <div style="font-size:14px;margin-top:6px;">الزبون: ${esc(o.name)} — ${esc(o.phone)} — المعرّف: ${esc(o.chatId)}</div>
-          <div style="font-size:14px;margin-top:4px;">الإجمالي: ${Number(o.total || 0).toFixed(3)} ر.ع</div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="ghost" onclick="setOrderStatus('${esc(o.id)}','قيد التجهيز')">قيد التجهيز</button>
-            <button class="primary" onclick="setOrderStatus('${esc(o.id)}','مكتمل')">مكتمل</button>
-            <button class="ghost" onclick="openCustomerChat('${esc(o.chatId)}')">مراسلة الزبون</button>
-          </div>
+      document.getElementById("ordersList").innerHTML = orders.length ? orders.slice().reverse().map(o => `
+        <div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:8px;">
+          <strong>طلب #${esc(o.orderNum || o.id)}</strong> — ${esc(o.name || "")} — ${esc(o.status || "جديد")}
+          ${o.chatId ? `<button class="ghost" style="margin-right:8px;" onclick="jumpChat('${esc(o.chatId)}')">رد خاص</button>` : ""}
         </div>
-      `).join("");
+      `).join("") : "لا توجد طلبات.";
     }
 
-    async function setOrderStatus(id, status) {
-      const next = structuredClone(db);
-      const ord = next.orders.find(x => String(x.id) === String(id));
-      if (!ord) return;
-      ord.status = status;
-      await saveDb(next, "تم تحديث حالة الطلب");
-    }
-
-    function openCustomerChat(chatId) {
-      if (!chatId) return;
+    function jumpChat(chatId) {
       activeChatId = chatId;
       switchView("chat");
-      renderCustomers();
+      renderChats();
     }
 
-    function renderCustomers() {
+    function renderChats() {
       const chats = db.chats || {};
       const ids = Object.keys(chats);
       if (!activeChatId && ids.length) activeChatId = ids[0];
-
-      const list = document.getElementById("customersList");
-      list.innerHTML = ids.length ? ids.map(id => {
+      document.getElementById("customersList").innerHTML = ids.map(id => {
         const c = chats[id] || {};
-        const last = (c.messages || []).slice(-1)[0];
-        return `<button class="cust-item ${id === activeChatId ? "active" : ""}" onclick="selectCustomer('${esc(id)}')">
+        return `<button class="cust-item ${id === activeChatId ? "active" : ""}" onclick="activeChatId='${esc(id)}';renderChats();">
           <div style="font-weight:800;">${esc(c.name || id)}</div>
-          <div style="font-size:12px;color:#6b7280;">${esc(last ? last.text : "لا توجد رسائل")}</div>
+          <div style="font-size:12px;color:#6b7280;">${esc(id)}</div>
         </button>`;
-      }).join("") : '<div style="padding:14px;color:#6b7280;">لا توجد محادثات بعد.</div>';
+      }).join("") || '<div style="padding:12px;">لا توجد محادثات.</div>';
 
-      renderActiveChat();
-    }
-
-    function selectCustomer(id) {
-      activeChatId = id;
-      renderCustomers();
-    }
-
-    function renderActiveChat() {
-      const box = document.getElementById("chatBox");
-      const head = document.getElementById("activeChatHeader");
-      if (!activeChatId) { head.textContent = "اختر زبوناً للرد عليه"; box.innerHTML = ""; return; }
-      const c = (db.chats || {})[activeChatId] || { messages: [] };
-      head.textContent = `محادثة الزبون: ${c.name || activeChatId} (${activeChatId})`;
-      box.innerHTML = (c.messages || []).map(m =>
+      const cur = (chats[activeChatId] || {}).messages || [];
+      document.getElementById("activeChatHeader").textContent = activeChatId ? ("محادثة الزبون: " + activeChatId) : "اختر زبوناً";
+      document.getElementById("chatBox").innerHTML = cur.map(m =>
         `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`
       ).join("");
-      box.scrollTop = box.scrollHeight;
     }
 
-    async function sendAdminReply() {
-      if (!activeChatId) return;
-      const input = document.getElementById("adminReplyText");
+    async function sendReply() {
+      const input = document.getElementById("replyInput");
       const text = input.value.trim();
-      if (!text) return;
+      if (!activeChatId || !text) return;
       const res = await fetch("/api/admin/chat/reply", {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ chatId: activeChatId, text })
       });
-      if (res.ok) { input.value = ""; await loadAdminDb(); }
+      if (res.ok) { input.value = ""; await loadDb(); }
     }
 
-    function renderManageForms() {
-      const s = db.settings || {};
-      document.getElementById("setStoreName").value = s.storeName || "";
-      document.getElementById("setHeroTitle").value = s.heroTitle || "";
-      document.getElementById("setHeroBtn").value = s.heroButtonText || "";
-      document.getElementById("setBarColor").value = s.barColor || "";
-      document.getElementById("setHeroBg").value = s.heroBgColor || "";
-      document.getElementById("setHeroImg").value = s.heroBgImage || "";
-
-      document.getElementById("pagesEditor").innerHTML = (db.pages || []).map((p, i) => `
-        <div class="row2" style="margin-bottom:8px;">
-          <input data-page-title="${i}" value="${esc(p.title)}" placeholder="عنوان الصفحة (مثل: جيمنج)" />
-          <input data-page-content="${i}" value="${esc(p.content)}" placeholder="محتوى الصفحة" />
-        </div>
-      `).join("");
-
-      document.getElementById("discountsEditor").innerHTML = (db.discounts || []).map((d, i) => `
-        <div class="row2" style="margin-bottom:8px;">
-          <input data-disc-code="${i}" value="${esc(d.code)}" placeholder="الكود" />
-          <input data-disc-pct="${i}" type="number" value="${esc(d.percent)}" placeholder="نسبة الخصم %" />
-        </div>
-      `).join("");
-    }
-
-    function addPageRow() {
-      db.pages = db.pages || [];
-      db.pages.push({ title: "", content: "" });
-      renderManageForms();
-    }
-
-    async function savePages() {
-      const next = structuredClone(db);
-      const titles = [...document.querySelectorAll("[data-page-title]")];
-      next.pages = titles.map((el, i) => ({
-        title: el.value.trim(),
-        content: document.querySelector(`[data-page-content="${i}"]`).value
-      })).filter(p => p.title);
-      await saveDb(next, "تم حفظ الصفحات");
-    }
-
-    function addDiscountRow() {
-      db.discounts = db.discounts || [];
-      db.discounts.push({ code: "", percent: 0 });
-      renderManageForms();
-    }
-
-    async function saveDiscounts() {
-      const next = structuredClone(db);
-      const codes = [...document.querySelectorAll("[data-disc-code]")];
-      next.discounts = codes.map((el, i) => ({
-        code: el.value.trim().toUpperCase(),
-        percent: Number(document.querySelector(`[data-disc-pct="${i}"]`).value || 0)
-      })).filter(d => d.code);
-      await saveDb(next, "تم حفظ الخصومات");
-    }
-
-    async function saveSettings() {
-      const next = structuredClone(db);
-      next.settings = {
-        ...(next.settings || {}),
-        storeName: document.getElementById("setStoreName").value.trim(),
-        heroTitle: document.getElementById("setHeroTitle").value.trim(),
-        heroButtonText: document.getElementById("setHeroBtn").value.trim(),
-        barColor: document.getElementById("setBarColor").value.trim(),
-        heroBgColor: document.getElementById("setHeroBg").value.trim(),
-        heroBgImage: document.getElementById("setHeroImg").value.trim()
-      };
-      await saveDb(next, "تم حفظ إعدادات الواجهة");
-    }
-
-    async function changeAdminPin() {
+    async function changePin() {
       const newPin = document.getElementById("newPinInput").value.trim();
       if (newPin.length < 4) return;
-      const res = await fetch("/api/admin/pin", {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ newPin })
-      });
-      const fb = document.getElementById("manageFeedback");
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        fb.innerHTML = `<span class="err">${esc(d.error || "تعذر تغيير الرمز")}</span>`;
-        return;
-      }
-      document.getElementById("newPinInput").value = "";
-      fb.innerHTML = '<span class="ok">تم تحديث رمز PIN بنجاح</span>';
+      const res = await fetch("/api/admin/pin", { method: "POST", headers: authHeaders(), body: JSON.stringify({ newPin }) });
+      document.getElementById("statusMsg").innerHTML = res.ok ? '<span class="ok">تم تحديث PIN</span>' : '<span class="err">فشل التحديث</span>';
+      if (res.ok) document.getElementById("newPinInput").value = "";
     }
 
     if (adminToken) {
-      showDashboard();
-      loadAdminDb();
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("navTabs").style.display = "flex";
+      loadDb().then(() => switchView("home"));
     }
-    setInterval(() => { if (adminToken) loadAdminDb(); }, 10000);
   </script>
 </body>
 </html>
