@@ -83,7 +83,7 @@
   <div id="toast" class="toast">تم الإضافة إلى السلة</div>
 
   <script>
-    let db = { settings: {}, pages: [], products: [], discounts: [], orders: [], messages: [] };
+    let db = { settings: {}, pages: [], products: [], discounts: [], orders: [], messages: [], customers: [] };
     let cart = [];
     let disc = 0;
     let toastTimer = null;
@@ -126,6 +126,68 @@
       if (digits === "12345678" || digits === "87654321") return null;
 
       return "+968" + digits;
+    }
+
+    function normalizeEmail(raw) {
+      return String(raw || "").trim().toLowerCase();
+    }
+
+    function normalizeName(raw) {
+      return String(raw || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    }
+
+    function ensureCustomersFromOrders() {
+      db.customers = Array.isArray(db.customers) ? db.customers : [];
+      const known = new Set(db.customers.map(c => c.chatId));
+      (db.orders || []).forEach(o => {
+        if (o.chatId && !known.has(o.chatId)) {
+          db.customers.push({
+            chatId: o.chatId,
+            name: o.name || "",
+            nameNorm: normalizeName(o.name || ""),
+            phone: o.phone || "",
+            email: normalizeEmail(o.email || "")
+          });
+          known.add(o.chatId);
+        }
+      });
+    }
+
+    function checkCustomerOwnership(nameVal, cleanPhone, cleanEmail) {
+      ensureCustomersFromOrders();
+      const nameNorm = normalizeName(nameVal);
+      const existingByOwner = db.customers.find(c => c.chatId === chatId);
+
+      for (const c of db.customers) {
+        if (c.chatId === chatId) continue;
+        if (c.email && c.email === cleanEmail) {
+          return "هذا البريد الإلكتروني مسجل مسبقاً لعميل آخر.";
+        }
+        if (c.phone && c.phone === cleanPhone) {
+          return "رقم الهاتف هذا مسجل مسبقاً لعميل آخر.";
+        }
+        if (c.nameNorm && c.nameNorm === nameNorm) {
+          return "هذا الاسم مسجل مسبقاً لعميل آخر.";
+        }
+      }
+
+      if (existingByOwner) {
+        if (existingByOwner.email && existingByOwner.email !== cleanEmail) {
+          return "يجب استخدام نفس البريد الإلكتروني المحفوظ من طلبك الأول.";
+        }
+        if (existingByOwner.phone && existingByOwner.phone !== cleanPhone) {
+          return "يجب استخدام نفس رقم الهاتف المحفوظ من طلبك الأول.";
+        }
+        if (existingByOwner.nameNorm && existingByOwner.nameNorm !== nameNorm) {
+          return "يجب استخدام نفس الاسم المحفوظ من طلبك الأول.";
+        }
+      }
+
+      return null;
     }
 
     function go(id) {
@@ -184,6 +246,18 @@
         const res = await fetch("/api/db", { cache: "no-store" });
         if (!res.ok) return;
         db = await res.json();
+        ensureCustomersFromOrders();
+
+        const me = db.customers.find(c => c.chatId === chatId);
+        if (me) {
+          const nameEl = document.getElementById("name");
+          const phoneEl = document.getElementById("phone");
+          const emailEl = document.getElementById("email");
+          if (nameEl && !nameEl.value && document.activeElement !== nameEl) nameEl.value = me.name || "";
+          if (phoneEl && !phoneEl.value && document.activeElement !== phoneEl) phoneEl.value = me.phone || "";
+          if (emailEl && !emailEl.value && document.activeElement !== emailEl) emailEl.value = me.email || "";
+        }
+
         const s = db.settings || {};
         document.getElementById("sname").textContent = s.storeName || "شوبوكس";
         document.getElementById("bar").style.background = s.barColor || "#d32f2f";
@@ -358,19 +432,41 @@
       const name = document.getElementById("name");
       const phone = document.getElementById("phone");
       const email = document.getElementById("email");
+
+      const cleanName = name.value.trim().replace(/\s+/g, " ");
       const cleanPhone = normalizeOmanPhone(phone.value);
-      if (!cart.length || !name.value.trim() || !cleanPhone || !email.value.trim()) {
-        return alert("أكمل السلة والبيانات، وأدخل رقم هاتف عُماني صحيح (مثال: 91234567)");
+      const cleanEmail = normalizeEmail(email.value);
+
+      if (!cart.length || !cleanName || !cleanPhone || !isValidEmail(cleanEmail)) {
+        return alert("أكمل السلة والبيانات، وأدخل بريد إلكتروني صحيح ورقم هاتف عُماني صحيح (مثال: 91234567)");
       }
+
+      const conflict = checkCustomerOwnership(cleanName, cleanPhone, cleanEmail);
+      if (conflict) {
+        return alert(conflict);
+      }
+
       const tot = Math.max(0, cart.reduce((s, i) => s + i.price * i.qty, 0) - disc).toFixed(3);
       const num = (db.orders?.length || 0) + 101;
       db.orders = db.orders || [];
       db.messages = db.messages || [];
-      db.orders.push({ num, chatId, name: name.value.trim(), phone: cleanPhone, email: email.value.trim(), total: tot, status: "قيد التنفيذ" });
+      db.customers = db.customers || [];
+
+      if (!db.customers.some(c => c.chatId === chatId)) {
+        db.customers.push({
+          chatId,
+          name: cleanName,
+          nameNorm: normalizeName(cleanName),
+          phone: cleanPhone,
+          email: cleanEmail
+        });
+      }
+
+      db.orders.push({ num, chatId, name: cleanName, phone: cleanPhone, email: cleanEmail, total: tot, status: "قيد التنفيذ" });
       db.messages.push({
         chatId,
         sender: "customer",
-        text: `طلب #${num} - ${name.value.trim()} (${cleanPhone})\n` + cart.map(i => `- ${i.name} ×${i.qty}`).join("\n") + `\nالإجمالي: ${tot} ر.ع`
+        text: `طلب #${num} - ${cleanName} (${cleanPhone})\n` + cart.map(i => `- ${i.name} ×${i.qty}`).join("\n") + `\nالإجمالي: ${tot} ر.ع`
       });
       if (db.settings?.autoEnabled && db.settings?.autoText) {
         db.messages.push({ chatId, sender: "admin", text: db.settings.autoText });
@@ -411,7 +507,15 @@
   </script>
 </body>
 </html>
+   
+   
+    
+ 
 
+    
+
+     
+  
    
 
 
