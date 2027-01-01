@@ -20,14 +20,39 @@
     main { max-width: 1140px; margin: 0 auto; padding: 26px 20px 70px; }
     .view { display: none; }
     .view.active { display: block; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-    .prod { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
-    .prod img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; background: #f3f4f6; }
-    .price { font-weight: 800; color: var(--bar); }
+
+    /* بطاقات المنتجات */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 18px; }
+    .prod {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+    .prod-img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      border-radius: 9px;
+      background: #f3f4f6;
+      display: block;
+    }
+    .prod-title { font-weight: 800; font-size: 15px; line-height: 1.4; }
+    .prod-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price { font-weight: 800; color: var(--bar); font-size: 16px; }
+    .stock { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; }
+    .stock.out { background: #fef2f2; color: #b91c1c; }
+
     .box { border: 1px solid var(--border); border-radius: 10px; padding: 18px; background: #fff; }
     input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 10px; font-family: inherit; }
     button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
-    button.dark { background: #111827; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    button.dark { background: #111827; color: #fff; border: 0; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; width: 100%; }
+    button.dark:disabled { opacity: .45; cursor: not-allowed; }
     .msg-box { height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .msg { padding: 8px 12px; border-radius: 10px; max-width: 82%; white-space: pre-wrap; }
     .msg.admin { background: #fee2e2; align-self: flex-start; }
@@ -99,6 +124,13 @@
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+    function safeImgUrl(url) {
+      const u = String(url || "").trim();
+      if (!u) return "";
+      if (/^https?:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) return u;
+      return "";
+    }
+
     function applyLayout(layout) {
       const map = layout || {};
       document.querySelectorAll("[data-layout-key]").forEach(el => {
@@ -121,17 +153,20 @@
     }
 
     async function loadStore() {
-      const res = await fetch("/api/store?chatId=" + encodeURIComponent(chatId), { cache: "no-store" });
-      if (!res.ok) return;
-      const raw = await res.json();
-      store = {
-        settings: raw.settings || {},
-        layout: raw.layout || {},
-        products: Array.isArray(raw.products) ? raw.products : [],
-        pages: Array.isArray(raw.pages) ? raw.pages : [],
-        chats: raw.chats || {}
-      };
-      renderAll();
+      try {
+        const res = await fetch("/api/store?chatId=" + encodeURIComponent(chatId), { cache: "no-store" });
+        if (!res.ok) return;
+        const raw = await res.json();
+        const src = raw.db || raw.data || raw;
+        store = {
+          settings: src.settings || raw.settings || {},
+          layout: src.layout || raw.layout || {},
+          products: Array.isArray(src.products) ? src.products : [],
+          pages: Array.isArray(src.pages) ? src.pages : [],
+          chats: src.chats || raw.chats || {}
+        };
+        renderAll();
+      } catch (_) {}
     }
 
     function renderAll() {
@@ -144,23 +179,36 @@
       const btn = document.getElementById("heroBtn");
       btn.textContent = s.heroButtonText || "تسوق الآن";
       btn.style.display = s.hideHeroBtn ? "none" : "";
-      document.getElementById("view-home").style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
+      const bgImg = safeImgUrl(s.heroBgImage);
+      document.getElementById("view-home").style.backgroundImage = bgImg ? `url("${bgImg}")` : "none";
 
       document.getElementById("dynamicNav").innerHTML = (store.pages || []).map((p, i) =>
         `<button onclick="switchView('page',${i})">${esc(p.title)}</button>`
       ).join("");
 
-      document.getElementById("productsGrid").innerHTML = (store.products || []).map((p, i) => {
-        const img = p.image || p.img || p.photo || "";
-        return `
-          <div class="prod" data-layout-key="prod_${p.id ?? i}">
-            ${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" />` : ""}
-            <strong>${esc(p.name || p.title || "منتج")}</strong>
-            <div class="price">${Number(p.price || 0).toFixed(3)} ر.ع</div>
-            <button class="dark" onclick="addToCart(${i})">أضف إلى السلة</button>
-          </div>
-        `;
-      }).join("");
+      const grid = document.getElementById("productsGrid");
+      if (!store.products.length) {
+        grid.innerHTML = `<div class="box" style="grid-column:1/-1;">لا توجد منتجات حالياً.</div>`;
+      } else {
+        grid.innerHTML = store.products.map((p, i) => {
+          const img = safeImgUrl(p.image || p.img || p.photo || "");
+          const stock = Number(p.stock ?? 1);
+          const name = p.name || p.title || "منتج";
+          return `
+            <div class="prod" data-layout-key="prod_${p.id ?? i}">
+              ${img
+                ? `<img class="prod-img" src="${esc(img)}" alt="${esc(name)}" />`
+                : `<div class="prod-img" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:13px;">بدون صورة</div>`}
+              <div class="prod-title">${esc(name)}</div>
+              <div class="prod-meta">
+                <span class="price">${Number(p.price || 0).toFixed(3)} ر.ع</span>
+                <span class="stock ${stock > 0 ? "" : "out"}">${stock > 0 ? `متوفر (${stock})` : "نفذ"}</span>
+              </div>
+              <button class="dark" ${stock <= 0 ? "disabled" : ""} onclick="addToCart(${i})">أضف إلى السلة</button>
+            </div>
+          `;
+        }).join("");
+      }
 
       document.getElementById("cartCount").textContent = cart.reduce((a, b) => a + b.qty, 0);
       if (currentView === "page") renderPage();
@@ -178,8 +226,9 @@
     function addToCart(i) {
       const p = store.products[i];
       if (!p) return;
-      const f = cart.find(x => x.id === p.id);
-      if (f) f.qty += 1; else cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), qty: 1 });
+      const id = p.id ?? i;
+      const f = cart.find(x => x.id === id);
+      if (f) f.qty += 1; else cart.push({ id, name: p.name || p.title || "منتج", price: Number(p.price || 0), qty: 1 });
       localStorage.setItem("shobox_cart", JSON.stringify(cart));
       renderAll();
     }
@@ -227,11 +276,3 @@
   </script>
 </body>
 </html>
- 
- 
-
-  
-
-  
-    
-  
