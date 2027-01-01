@@ -90,7 +90,44 @@
           <button class="btn" ${p.stock <= 0 ? 'disabled' : ''} onclick="add(${p.id})">أضف للسلة</button>
         </div>
       `).join('');
-      chat.innerHTML = (db.messages || []).map(m => `<div class="m ${m.sender}">${m.text}</div>`).join(''); renderCart(); }  async function save() { await fetch('/api/db', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(db) }); await load(); }  function go(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); }  function add(id) { const p = db.products.find(x => x.id === id); if (!p) return; const e = cart.find(x => x.id === id); if (e) e.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 }); cnt.textContent = cart.reduce((s, i) => s + i.qty, 0); renderCart(); }  function applyCode() { const f = (db.discounts \vert{}\vert{} []).find(d => String(d.code).toLowerCase() === code.value.trim().toLowerCase()); disc = f ? Number(f.amount) : 0; alert(f ? 'تم الخصم' : 'كود غير صحيح'); renderCart(); }  function renderCart() { items.innerHTML = cart.map(i => `<div>${i.name} × ${i.qty} =${(i.price * i.qty).toFixed(3)} ر.ع</div>`).join('');
+      chat.innerHTML = (db.messages || []).map(m => `<div class="m ${m.sender}">${m.text}</div>`).join('');
+      renderCart();
+    }
+
+    async function save() {
+      await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(db)
+      });
+      await load();
+    }
+
+    function go(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    function add(id) {
+      const p = db.products.find(x => x.id === id);
+      if (!p) return;
+      const e = cart.find(x => x.id === id);
+      if (e) e.qty++;
+      else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+      cnt.textContent = cart.reduce((s, i) => s + i.qty, 0);
+      renderCart();
+    }
+
+    function applyCode() {
+      const f = (db.discounts || []).find(d => String(d.code).toLowerCase() === code.value.trim().toLowerCase());
+      disc = f ? Number(f.amount) : 0;
+      alert(f ? 'تم الخصم' : 'كود غير صحيح');
+      renderCart();
+    }
+
+    function renderCart() {
+      items.innerHTML = cart.map(i => `<div>${i.name} × ${i.qty} = ${(i.price * i.qty).toFixed(3)} ر.ع</div>`).join('');
       total.textContent = Math.max(0, cart.reduce((s, i) => s + i.price * i.qty, 0) - disc).toFixed(3);
     }
 
@@ -103,7 +140,7 @@
       db.orders.push({ num, name: name.value.trim(), phone: phone.value.trim(), email: email.value.trim(), total: tot, status: 'قيد التنفيذ' });
       db.messages.push({
         sender: 'customer',
-        text: `طلب #${num} -${name.value.trim()} (${phone.value.trim()})\n` + cart.map(i => `- ${i.name} ×${i.qty}`).join('\n') + `\nالإجمالي: ${tot} ر.ع`
+        text: `طلب #${num} - ${name.value.trim()} (${phone.value.trim()})\n` + cart.map(i => `- ${i.name} ×${i.qty}`).join('\n') + `\nالإجمالي: ${tot} ر.ع`
       });
       if (db.settings.autoEnabled && db.settings.autoText) {
         db.messages.push({ sender: 'admin', text: db.settings.autoText });
