@@ -3,736 +3,617 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة الإدارة - شوبوكس</title>
+  <title>إدارة شوبوكس</title>
   <style>
-    :root {
-      --bar: #d32f2f;
-      --hero-bg: #ffffff;
-      --hero-text: #111827;
-      --border: #e5e7eb;
-    }
+    :root { --bar: #d32f2f; --bg: #f3f4f6; --card: #ffffff; --border: #e5e7eb; --text: #111827; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #111827; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header { background: var(--bar); color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
+    .tabs button.active { background: #fff; color: var(--bar); }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button { font-family: inherit; cursor: pointer; border-radius: 8px; font-weight: 700; }
+    .btn-save { background: #059669; color: #fff; border: 0; padding: 9px 16px; }
+    .btn-primary { background: var(--bar); color: #fff; border: 0; padding: 9px 14px; }
+    .btn-dark { background: #111827; color: #fff; border: 0; padding: 8px 12px; }
+    .btn-ghost { background: #fff; color: var(--text); border: 1px solid #d1d5db; padding: 8px 12px; }
+    .btn-danger { background: #dc2626; color: #fff; border: 0; padding: 7px 11px; }
+    main { max-width: 1240px; margin: 20px auto; padding: 0 16px 80px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    input, textarea, select { width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 10px; font-family: inherit; background: #fff; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px; text-align: right; font-size: 14px; }
+    .thumb { width: 54px; height: 42px; object-fit: cover; border-radius: 6px; background: #f3f4f6; }
+    .status { font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.22); }
+    .ok { color: #10b981; }
+    .err { color: #f87171; }
+    .login-wrap { max-width: 400px; margin: 80px auto; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
 
-    header {
-      background: var(--bar);
-      color: #fff;
-      padding: 14px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-    .brand { font-size: 20px; font-weight: 800; white-space: nowrap; }
-    .nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .nav button {
-      background: transparent;
-      color: #fff;
-      border: 0;
-      padding: 4px 0;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      opacity: .92;
-    }
-    .nav button.active { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
-    .pill-btn {
-      background: #111827 !important;
-      color: #fff !important;
-      padding: 6px 12px !important;
-      border-radius: 999px;
-    }
-    .pill-btn.on { background: #fff !important; color: #111827 !important; }
+    /* الباني البصري */
+    .builder-stage { position: relative; background: #fff; border: 2px dashed #9ca3af; border-radius: 12px; padding: 16px; min-height: 520px; overflow: hidden; }
+    .b-header { background: var(--bar); color: #fff; padding: 12px 18px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .b-hero { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 28px 18px; text-align: center; margin-bottom: 14px; }
+    .editable { position: relative; cursor: grab; user-select: none; outline: 1px dashed rgba(17,24,39,.25); }
+    .editable:active { cursor: grabbing; }
+    .editable.selected { outline: 2px solid #2563eb; z-index: 15; }
+    .b-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+    .b-prod { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fff; }
+    .b-prod img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; }
 
-    #loginGate {
-      min-height: calc(100vh - 58px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: #f9fafb;
-    }
-    .login-card {
-      width: 100%;
-      max-width: 390px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 26px;
-      box-shadow: 0 8px 28px rgba(0,0,0,.06);
-    }
-
-    /* إصلاح ظهور الواجهة الرئيسية */
-    .hero {
-      display: none;
-      background: var(--hero-bg);
-      color: var(--hero-text);
-      min-height: calc(100vh - 58px);
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 40px 20px;
-      background-size: cover;
-      background-position: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero.active { display: flex; }
-    .hero h1 { margin: 0 0 22px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 800; }
-    .hero .cta {
-      background: var(--bar);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 12px 26px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 84px; position: relative; }
-    .view { display: none; }
-    .view.active { display: block; }
-    .section-title { font-size: 23px; font-weight: 800; margin: 0 0 16px; }
-    .box { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fff; margin-bottom: 18px; }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
-    .prod {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.03);
-    }
-    .prod-img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #f3f4f6;
-      display: block;
-    }
-    .prod-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .price { font-size: 17px; font-weight: 800; color: var(--bar); }
-    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; font-weight: 700; }
-    .badge.out { background: #fef2f2; color: #b91c1c; }
-    .fake-cart-btn {
-      width: 100%;
-      background: #111827;
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    body.edit-mode [data-editable] {
-      outline: 2px dashed rgba(211, 47, 47, .65);
-      outline-offset: 3px;
-      cursor: grab !important;
-      touch-action: none;
-    }
-    body.edit-mode .selected-el {
-      outline: 3px solid #111827 !important;
-      background-color: rgba(254, 242, 242, .65) !important;
-    }
-
-    #inspector {
-      position: fixed;
-      left: 18px;
-      bottom: 18px;
-      width: min(390px, calc(100vw - 36px));
-      background: #fff;
-      border: 1px solid #d1d5db;
-      border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(0,0,0,.2);
-      padding: 16px;
-      z-index: 60;
-      display: none;
-      max-height: calc(100vh - 90px);
-      overflow-y: auto;
-    }
-    #inspector.open { display: block; }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .move-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 10px; }
-    input, textarea, select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 14px;
-      font-family: inherit;
-    }
-    button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
-    button.dark { background: #111827; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
-    button.danger { background: #b91c1c; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
-    button.ghost { background: #fff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
-
-    .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
-    @media (max-width: 820px) { .chat-layout { grid-template-columns: 1fr; } }
-    .cust-list { border: 1px solid var(--border); border-radius: 10px; max-height: 450px; overflow-y: auto; }
-    .cust-item { width: 100%; text-align: right; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--border); background: #fff; cursor: pointer; }
-    .cust-item.active { background: #fef2f2; border-right: 4px solid var(--bar); }
-    .msg-box { height: 340px; overflow-y: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .msg { padding: 9px 12px; border-radius: 10px; max-width: 82%; white-space: pre-wrap; }
+    /* الدردشة */
+    .chat-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+    .chat-list { border: 1px solid var(--border); border-radius: 10px; background: #fff; max-height: 440px; overflow-y: auto; }
+    .chat-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-weight: 700; }
+    .chat-item.active { background: #fee2e2; color: #991b1b; }
+    .msgs { height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 8px 12px; border-radius: 10px; max-width: 80%; white-space: pre-wrap; }
     .msg.admin { background: #fee2e2; align-self: flex-start; }
     .msg.customer { background: #e5e7eb; align-self: flex-end; }
-    .err { color: #b91c1c; font-weight: 700; font-size: 13px; }
-    .ok { color: #047857; font-weight: 700; font-size: 13px; }
   </style>
 </head>
-<body class="edit-mode">
-  <header id="topHeader" data-editable="header" data-layout-key="header">
-    <div class="brand" id="storeTitle" data-editable="storeName" data-layout-key="storeName">شوبوكس</div>
-    <nav class="nav" id="navTabs" style="display:none;">
-      <button class="active" data-view="home" onclick="switchView('home')">الرئيسية</button>
-      <button data-view="products" onclick="switchView('products')">المنتجات</button>
-      <span id="dynamicNav" style="display:contents;"></span>
-      <button data-view="chat" onclick="switchView('chat')">الدردشة</button>
-      <button data-view="pagesMgr" onclick="switchView('pagesMgr')">الصفحات والطلبات</button>
-      <button onclick="loadDb(true)">تحديث</button>
-      <button id="editToggleBtn" class="pill-btn on" onclick="toggleEditMode()">تحريك وتعديل: مفعل</button>
-      <button onclick="resetLayout()">إعادة المواقع</button>
-      <button onclick="saveAllDb()">حفظ الكل</button>
-      <button onclick="logoutAdmin()">خروج</button>
-    </nav>
-  </header>
+<body>
+  <div id="loginScreen" class="login-wrap">
+    <h2 style="margin-top:0;">دخول الإدارة</h2>
+    <label>رمز PIN</label>
+    <input id="pinInput" type="password" placeholder="أدخل رمز PIN" onkeydown="if(event.key==='Enter')login()" />
+    <button class="btn-primary" style="width:100%;" onclick="login()">دخول</button>
+    <div id="loginErr" style="color:#dc2626;font-weight:700;margin-top:10px;"></div>
+  </div>
 
-  <section id="loginGate">
-    <div class="login-card">
-      <h2 style="margin-top:0;">دخول الإدارة</h2>
-      <input id="pinInput" type="password" autocomplete="current-password" placeholder="أدخل رمز PIN" onkeydown="if(event.key==='Enter')loginAdmin()" />
-      <button class="primary" style="width:100%;" onclick="loginAdmin()">دخول</button>
-      <div id="loginError" class="err" style="margin-top:10px;"></div>
-    </div>
-  </section>
-
-  <section class="hero" id="view-home" data-editable="heroBg" data-layout-key="heroBg">
-    <h1 id="heroTitle" data-editable="heroTitle" data-layout-key="heroTitle">تسوق أكثر وبسعر أقل</h1>
-    <button class="cta" id="heroBtn" data-editable="heroBtn" data-layout-key="heroBtn" onclick="handleHeroClick()">تسوق الآن</button>
-  </section>
-
-  <main id="mainWrap" style="display:none;">
-    <section id="view-products" class="view">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-        <h2 class="section-title" id="productsHeading" data-editable="productsHeading" data-layout-key="productsHeading" style="margin:0;">المنتجات</h2>
-        <button class="ghost" onclick="addProductQuick()">+ إضافة منتج</button>
+  <div id="appScreen" style="display:none;">
+    <header>
+      <div class="tabs">
+        <button class="active" data-tab="builder" onclick="switchTab('builder')">الباني البصري</button>
+        <button data-tab="products" onclick="switchTab('products')">المنتجات</button>
+        <button data-tab="pages" onclick="switchTab('pages')">الصفحات</button>
+        <button data-tab="orders" onclick="switchTab('orders')">الطلبات</button>
+        <button data-tab="chats" onclick="switchTab('chats')">الدردشة</button>
+        <button data-tab="settings" onclick="switchTab('settings')">الإعدادات</button>
       </div>
-      <div id="dbBanner" class="err" style="margin-bottom:10px;"></div>
-      <div id="productsGrid" class="grid"></div>
-    </section>
-
-    <section id="view-page" class="view">
-      <div class="box" id="customPageBox" data-editable="pageBox" data-layout-key="pageBox">
-        <h2 class="section-title" id="pageTitle" data-editable="pageTitle" data-layout-key="pageTitle"></h2>
-        <div id="pageContent" data-editable="pageContent" data-layout-key="pageContent" style="white-space:pre-wrap;line-height:1.9;"></div>
+      <div class="actions">
+        <span id="statusMsg" class="status">جاهز</span>
+        <button class="btn-save" onclick="saveAllDb('تم الحفظ والمزامنة مع الزبائن')">حفظ الكل</button>
+        <button class="btn-ghost" onclick="logout()">خروج</button>
       </div>
-    </section>
+    </header>
 
-    <section id="view-chat" class="view">
-      <h2 class="section-title">دردشة الزبائن (رد خاص لكل زبون)</h2>
-      <div class="chat-layout">
-        <div class="cust-list" id="customersList"></div>
-        <div class="box" style="margin:0;">
-          <div id="activeChatHeader" style="font-weight:800;margin-bottom:10px;">اختر زبوناً</div>
-          <div id="chatBox" class="msg-box"></div>
-          <div style="display:flex;gap:8px;">
-            <input id="replyInput" style="margin:0;" placeholder="اكتب ردك الخاص لهذا الزبون..." onkeydown="if(event.key==='Enter')sendReply()" />
-            <button class="primary" onclick="sendReply()">إرسال</button>
+    <main>
+      <section id="tab-builder" class="panel active">
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <div>
+            <strong>العنصر المحدد:</strong> <span id="selectedKeyLabel">لا شيء</span>
+            <span style="color:#6b7280;font-size:13px;margin-right:8px;">(اسحب العنصر لتحريكه، ثم اضغط حفظ الكل)</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="selectedTextInput" style="width:220px;margin:0;" placeholder="تعديل نص العنصر..." oninput="applySelectedText(this.value)" />
+            <button class="btn-ghost" onclick="resetSelectedPos()">تصفير موقع العنصر</button>
+            <button class="btn-ghost" onclick="resetAllLayout()">تصفير كل المواقع</button>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section id="view-pagesMgr" class="view">
-      <div class="box">
-        <h2 class="section-title">إضافة صفحات جديدة (مقترحات، آراء، شكاوى...)</h2>
-        <div class="row2">
-          <input id="newPageTitle" placeholder="اسم الصفحة" />
-          <input id="newPageSlug" placeholder="الرابط المختصر" />
+        <div class="builder-stage" id="builderStage">
+          <div class="b-header editable" data-layout-key="header" data-text-target="storeName">
+            <strong id="bStoreName" data-layout-key="storeName">شوبوكس</strong>
+            <span>الرئيسية | المنتجات | السلة | الدردشة</span>
+          </div>
+          <div class="b-hero editable" id="bHero" data-layout-key="heroBg">
+            <h1 id="bHeroTitle" class="editable" data-layout-key="heroTitle" data-text-target="heroTitle" style="margin:0 0 14px;">تسوق أكثر وبسعر أقل</h1>
+            <button class="btn-primary editable" id="bHeroBtn" data-layout-key="heroBtn" data-text-target="heroButtonText">تسوق الآن</button>
+          </div>
+          <h3 id="bProdHeading" class="editable" data-layout-key="productsHeading">المنتجات</h3>
+          <div id="bProductsGrid" class="b-grid"></div>
         </div>
-        <textarea id="newPageContent" rows="4" placeholder="محتوى الصفحة الافتراضي"></textarea>
-        <button class="primary" onclick="createNewPage()">إضافة صفحة للقائمة</button>
-        <div id="pagesListAdmin" style="margin-top:14px;"></div>
-      </div>
+      </section>
 
-      <div class="box">
-        <h3 style="margin-top:0;">الطلبات</h3>
-        <div id="ordersList"></div>
-      </div>
+      <section id="tab-products" class="panel">
+        <div class="card">
+          <h3 style="margin-top:0;" id="prodFormTitle">إضافة منتج</h3>
+          <div class="grid2">
+            <div><label>اسم المنتج</label><input id="pName" /></div>
+            <div><label>السعر (ر.ع)</label><input id="pPrice" type="number" step="0.001" /></div>
+            <div><label>الكمية المتوفرة</label><input id="pStock" type="number" value="10" /></div>
+            <div><label>رفع صورة من الجهاز (تُضغط تلقائياً)</label><input id="pFile" type="file" accept="image/*" onchange="handleProductImage(this)" /></div>
+          </div>
+          <label>أو رابط صورة مباشر</label>
+          <input id="pImage" placeholder="https://..." />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="submitProduct()">حفظ المنتج</button>
+            <button class="btn-ghost" onclick="clearProductForm()">إلغاء التعديل</button>
+          </div>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الصورة</th><th>الاسم</th><th>السعر</th><th>المخزون</th><th>إجراء</th></tr></thead>
+            <tbody id="productsTable"></tbody>
+          </table>
+        </div>
+      </section>
 
-      <div class="box">
-        <h3 style="margin-top:0;">تغيير رمز PIN الإدارة</h3>
-        <input id="newPinInput" type="password" placeholder="رمز PIN الجديد" />
-        <button class="dark" onclick="changePin()">تحديث الرمز</button>
-        <div id="statusMsg" style="margin-top:10px;"></div>
-      </div>
-    </section>
-  </main>
+      <section id="tab-pages" class="panel">
+        <div class="card">
+          <h3 style="margin-top:0;">إضافة صفحة ديناميكية</h3>
+          <div class="grid2">
+            <div><label>عنوان الصفحة (مثال: مقترحات، شكاوى)</label><input id="pgTitle" /></div>
+            <div><label>لون الخلفية</label><input id="pgBg" type="color" value="#ffffff" /></div>
+          </div>
+          <label>المحتوى</label>
+          <textarea id="pgContent" rows="4"></textarea>
+          <button class="btn-primary" onclick="addPage()">إضافة الصفحة</button>
+        </div>
+        <div class="card" id="pagesList"></div>
+      </section>
 
-  <aside id="inspector">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong id="inspLabel">تحرير العنصر</strong>
-      <button class="ghost" style="padding:4px 9px;" onclick="closeInspector()">إغلاق</button>
-    </div>
-    <div id="inspTextWrap">
-      <label style="font-size:12px;">النص</label>
-      <textarea id="inspText" rows="2"></textarea>
-    </div>
-    <div id="inspProdFields" style="display:none;">
-      <div class="row2">
-        <div><label style="font-size:12px;">السعر</label><input id="inspPrice" type="number" step="0.001" /></div>
-        <div><label style="font-size:12px;">المخزون</label><input id="inspStock" type="number" /></div>
-      </div>
-      <label style="font-size:12px;">صورة المنتج من الجهاز أو رابط</label>
-      <input id="inspProdFile" type="file" accept="image/*" onchange="handleFileUpload(this, 'product')" />
-      <input id="inspProdImg" placeholder="https://..." />
-    </div>
-    <label style="font-size:12px;">تحريك العنصر</label>
-    <div class="move-pad">
-      <button class="ghost" onclick="nudgeSelected(0, -10)">↑ فوق</button>
-      <button class="ghost" onclick="nudgeSelected(0, 10)">↓ تحت</button>
-      <button class="ghost" onclick="resetSelectedOffset()">صفر</button>
-      <button class="ghost" onclick="nudgeSelected(10, 0)">→ يمين</button>
-      <button class="ghost" onclick="nudgeSelected(-10, 0)">← يسار</button>
-      <button class="ghost" onclick="nudgeSelected(0, 0)">10px</button>
-    </div>
-    <div class="row2">
-      <div><label style="font-size:12px;">X</label><input id="inspX" type="number" onchange="setSelectedOffset(Number(this.value), Number(document.getElementById('inspY').value))" /></div>
-      <div><label style="font-size:12px;">Y</label><input id="inspY" type="number" onchange="setSelectedOffset(Number(document.getElementById('inspX').value), Number(this.value))" /></div>
-    </div>
-    <div class="row2">
-      <div><label style="font-size:12px;">لون الخلفية</label><input id="inspBg" type="color" style="height:36px;padding:2px;" /></div>
-      <div><label style="font-size:12px;">لون النص</label><input id="inspColor" type="color" style="height:36px;padding:2px;" /></div>
-    </div>
-    <div id="inspImgWrap">
-      <label style="font-size:12px;">صورة خلفية من الجهاز أو رابط</label>
-      <input id="inspFile" type="file" accept="image/*" onchange="handleFileUpload(this, 'hero')" />
-      <input id="inspImg" placeholder="https://... أو صورة مرفوعة" />
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-      <button class="primary" style="flex:1;" onclick="applyInspector()">تطبيق وحفظ</button>
-      <button class="danger" onclick="deleteSelectedElement()">حذف / إخفاء</button>
-    </div>
-  </aside>
+      <section id="tab-orders" class="panel">
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+            <tbody id="ordersTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-chats" class="panel">
+        <div class="card chat-layout">
+          <div class="chat-list" id="chatUsers"></div>
+          <div>
+            <div class="msgs" id="adminChatMsgs"></div>
+            <div style="display:flex;gap:8px;">
+              <input id="adminReplyInput" style="margin:0;" placeholder="اكتب رداً خاصاً لهذا الزبون..." onkeydown="if(event.key==='Enter')sendAdminReply()" />
+              <button class="btn-primary" onclick="sendAdminReply()">إرسال</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="panel">
+        <div class="card grid2">
+          <div><label>اسم المتجر</label><input id="sStoreName" /></div>
+          <div><label>عنوان البنر</label><input id="sHeroTitle" /></div>
+          <div><label>نص زر البنر</label><input id="sHeroBtnText" /></div>
+          <div><label>لون الشريط العلوي</label><input id="sBarColor" type="color" value="#d32f2f" /></div>
+          <div><label>لون خلفية البنر</label><input id="sHeroBgColor" type="color" value="#ffffff" /></div>
+          <div><label>لون نص البنر</label><input id="sHeroTextColor" type="color" value="#111827" /></div>
+          <div><label>صورة خلفية البنر (رفع من الجهاز)</label><input type="file" accept="image/*" onchange="handleHeroBg(this)" /></div>
+          <div><label>إخفاء زر البنر</label><select id="sHideHeroBtn"><option value="false">لا</option><option value="true">نعم</option></select></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">تغيير رمز PIN</h3>
+          <div style="display:flex;gap:8px;max-width:380px;">
+            <input id="newPinInput" type="password" style="margin:0;" placeholder="رمز جديد (4+ أحرف)" />
+            <button class="btn-dark" onclick="changePin()">تحديث</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
     const TOKEN_KEY = "shobox_admin_token";
-    let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
-    let editMode = true;
-    let selectedTarget = null;
+    const SYNC_KEY = "shobox_admin_sync";
+    const CHANNEL_NAME = "shobox_store_sync";
+
+    let token = sessionStorage.getItem(TOKEN_KEY) || "";
+    let db = { settings: {}, layout: {}, products: [], pages: [], discounts: [], orders: [], chats: {} };
+    let editingProdIdx = -1;
+    let activeChatId = "";
+    let selectedLayoutKey = "";
     let dragState = null;
-    let currentView = "home";
-    let activePageIdx = 0;
-    let activeChatId = null;
-    let db = { settings: {}, layout: {}, products: [], pages: [], orders: [], chats: {} };
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const authHeaders = () => ({ "Content-Type": "application/json", "Authorization": "Bearer " + adminToken, "X-Admin-Token": adminToken });
 
-    function normalizeDb(raw) {
-      const src = (raw && raw.db && typeof raw.db === "object") ? raw.db : (raw || {});
-      return {
+    function authHeaders() {
+      const h = { "Content-Type": "application/json" };
+      if (token) {
+        h["Authorization"] = "Bearer " + token;
+        h["X-Admin-Token"] = token;
+      }
+      return h;
+    }
+
+    function notifyCustomers() {
+      try { localStorage.setItem(SYNC_KEY, String(Date.now())); } catch (_) {}
+      if ("BroadcastChannel" in window) {
+        try {
+          const ch = new BroadcastChannel(CHANNEL_NAME);
+          ch.postMessage("updated");
+          ch.close();
+        } catch (_) {}
+      }
+    }
+
+    function setStatus(msg, isErr = false) {
+      const el = document.getElementById("statusMsg");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "status " + (isErr ? "err" : "ok");
+    }
+
+    async function login() {
+      const pin = document.getElementById("pinInput").value.trim();
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) {
+        document.getElementById("loginErr").textContent = data.error || "فشل تسجيل الدخول";
+        return;
+      }
+      token = data.token;
+      sessionStorage.setItem(TOKEN_KEY, token);
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      await loadDb();
+    }
+
+    function logout() {
+      token = "";
+      sessionStorage.removeItem(TOKEN_KEY);
+      location.reload();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+    }
+
+    async function loadDb() {
+      const res = await fetch("/api/admin/db?_=" + Date.now(), { headers: authHeaders(), cache: "no-store" });
+      if (res.status === 401 || res.status === 403) { logout(); return; }
+      if (!res.ok) { setStatus("تعذر تحميل البيانات (" + res.status + ")", true); return; }
+      const raw = await res.json();
+      const src = raw.db || raw.data || raw;
+      db = {
         settings: src.settings || {},
         layout: src.layout || {},
         products: Array.isArray(src.products) ? src.products : [],
         pages: Array.isArray(src.pages) ? src.pages : [],
+        discounts: Array.isArray(src.discounts) ? src.discounts : [],
         orders: Array.isArray(src.orders) ? src.orders : [],
-        chats: (src.chats && typeof src.chats === "object") ? src.chats : {}
+        chats: src.chats || {}
+      };
+      syncSettingsInputs();
+      renderAll();
+      setStatus("تم التحميل");
+    }
+
+    async function saveAllDb(msg = "تم الحفظ") {
+      pullSettingsFromInputs();
+      const res = await fetch("/api/admin/db", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(db)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        const err = data.error || ("فشل الحفظ (" + res.status + ")");
+        setStatus(err, true);
+        alert(err);
+        return false;
+      }
+      notifyCustomers();
+      setStatus(msg);
+      await loadDb();
+      return true;
+    }
+
+    function syncSettingsInputs() {
+      const s = db.settings || {};
+      document.getElementById("sStoreName").value = s.storeName || "شوبوكس";
+      document.getElementById("sHeroTitle").value = s.heroTitle || "تسوق أكثر وبسعر أقل";
+      document.getElementById("sHeroBtnText").value = s.heroButtonText || "تسوق الآن";
+      document.getElementById("sBarColor").value = s.barColor || "#d32f2f";
+      document.getElementById("sHeroBgColor").value = s.heroBgColor || "#ffffff";
+      document.getElementById("sHeroTextColor").value = s.heroTextColor || "#111827";
+      document.getElementById("sHideHeroBtn").value = String(Boolean(s.hideHeroBtn));
+    }
+
+    function pullSettingsFromInputs() {
+      db.settings = {
+        ...(db.settings || {}),
+        storeName: document.getElementById("sStoreName").value.trim() || "شوبوكس",
+        heroTitle: document.getElementById("sHeroTitle").value.trim() || "تسوق أكثر وبسعر أقل",
+        heroButtonText: document.getElementById("sHeroBtnText").value.trim() || "تسوق الآن",
+        barColor: document.getElementById("sBarColor").value || "#d32f2f",
+        heroBgColor: document.getElementById("sHeroBgColor").value || "#ffffff",
+        heroTextColor: document.getElementById("sHeroTextColor").value || "#111827",
+        hideHeroBtn: document.getElementById("sHideHeroBtn").value === "true"
       };
     }
 
-    async function loginAdmin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      const err = document.getElementById("loginError");
-      err.textContent = "";
-      const res = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) { err.textContent = data.error || "فشل الدخول"; return; }
-      adminToken = data.token;
-      sessionStorage.setItem(TOKEN_KEY, adminToken);
-      document.getElementById("loginGate").style.display = "none";
-      document.getElementById("navTabs").style.display = "flex";
-      switchView("home");
-      await loadDb(true);
-    }
-
-    function logoutAdmin() {
-      adminToken = "";
-      sessionStorage.removeItem(TOKEN_KEY);
-      closeInspector();
-      document.getElementById("navTabs").style.display = "none";
-      document.getElementById("mainWrap").style.display = "none";
-      document.getElementById("view-home").classList.remove("active");
-      document.getElementById("loginGate").style.display = "flex";
-    }
-
-    async function loadDb(showErr = false) {
-      if (!adminToken) return;
-      const res = await fetch("/api/admin/db", { headers: authHeaders(), cache: "no-store" });
-      if (res.status === 401 || res.status === 403 || res.status === 503) { logoutAdmin(); return; }
-      const raw = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (showErr) document.getElementById("dbBanner").textContent = raw.error || "تعذر جلب البيانات";
-        return;
-      }
-      document.getElementById("dbBanner").textContent = "";
-      db = normalizeDb(raw);
-      renderAll();
-    }
-
-    async function saveAllDb(msg = "تم حفظ جميع التعديلات") {
-      const res = await fetch("/api/admin/db", { method: "POST", headers: authHeaders(), body: JSON.stringify(db) });
-      const el = document.getElementById("statusMsg");
-      if (el) el.innerHTML = res.ok ? `<span class="ok">${esc(msg)}</span>` : `<span class="err">تعذر الحفظ</span>`;
-      if (res.ok) await loadDb();
-    }
-
-    function toggleEditMode() {
-      editMode = !editMode;
-      document.body.classList.toggle("edit-mode", editMode);
-      const btn = document.getElementById("editToggleBtn");
-      btn.textContent = editMode ? "تحريك وتعديل: مفعل" : "تحريك وتعديل: متوقف";
-      btn.classList.toggle("on", editMode);
-      if (!editMode) closeInspector();
-    }
-
-    function switchView(view, idx = 0) {
-      if (!adminToken) return;
-      currentView = view;
-      activePageIdx = idx;
-      const isHome = view === "home";
-      document.getElementById("view-home").classList.toggle("active", isHome);
-      document.getElementById("mainWrap").style.display = isHome ? "none" : "block";
-      document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
-      if (!isHome) document.getElementById("view-" + view).classList.add("active");
-      document.querySelectorAll("#navTabs button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      if (view === "page") renderActivePage();
-      applySavedOffsets();
-    }
-
-    function handleHeroClick() {
-      if (editMode) return;
-      switchView("products");
-    }
-
-    function applySavedOffsets() {
-      document.querySelectorAll("[data-layout-key]").forEach(el => {
-        const key = el.dataset.layoutKey;
-        const pos = (db.layout && db.layout[key]) || { x: 0, y: 0 };
-        el.style.transform = `translate(${Number(pos.x || 0)}px, ${Number(pos.y || 0)}px)`;
+    function compressImage(file, maxW = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / (img.width || maxW));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round((img.width || maxW) * scale);
+            canvas.height = Math.round((img.height || maxW) * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
+    }
+
+    async function handleProductImage(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      document.getElementById("pImage").value = await compressImage(file, 720, 0.7);
+    }
+
+    async function handleHeroBg(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      db.settings.heroBgImage = await compressImage(file, 1200, 0.7);
+      renderBuilder();
+      await saveAllDb("تم حفظ صورة الخلفية");
     }
 
     function renderAll() {
       const s = db.settings || {};
-      if (s.barColor) document.documentElement.style.setProperty("--bar", s.barColor);
-      if (s.heroBgColor) document.documentElement.style.setProperty("--hero-bg", s.heroBgColor);
-      if (s.heroTextColor) document.documentElement.style.setProperty("--hero-text", s.heroTextColor);
-      document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
-      document.getElementById("heroTitle").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
-      document.getElementById("heroBtn").textContent = s.heroButtonText || "تسوق الآن";
-      document.getElementById("heroBtn").style.display = s.hideHeroBtn ? "none" : "";
-      document.getElementById("view-home").style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
-
-      document.getElementById("dynamicNav").innerHTML = (db.pages || []).map((p, i) =>
-        `<button onclick="switchView('page',${i})">${esc(p.title)}</button>`
-      ).join("");
-
-      const grid = document.getElementById("productsGrid");
-      if (!db.products.length) {
-        grid.innerHTML = `<div class="box" style="grid-column:1/-1;">لا توجد منتجات في قاعدة البيانات حالياً. اضغط «+ إضافة منتج».</div>`;
-      } else {
-        grid.innerHTML = db.products.map((p, i) => {
-          const stock = Number(p.stock ?? 0);
-          const img = p.image || p.img || p.photo || "";
-          const imgHtml = img
-            ? `<img class="prod-img" src="${esc(img)}" alt="${esc(p.name)}" />`
-            : `<div class="prod-img" style="display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:13px;">بدون صورة</div>`;
-          return `
-            <div class="prod" data-editable="product" data-idx="${i}" data-layout-key="prod_${p.id ?? i}">
-              ${imgHtml}
-              <div style="font-weight:800;">${esc(p.name || p.title || "منتج")}</div>
-              <div class="prod-meta">
-                <span class="price">${Number(p.price || 0).toFixed(3)} ر.ع</span>
-                <span class="badge ${stock > 0 ? "" : "out"}">${stock > 0 ? `متوفر (${stock})` : "نفذ"}</span>
-              </div>
-              <button class="fake-cart-btn" type="button">أضف إلى السلة</button>
-            </div>
-          `;
-        }).join("");
-      }
-
-      renderActivePage();
-      renderPagesManager();
+      document.documentElement.style.setProperty("--bar", s.barColor || "#d32f2f");
+      renderBuilder();
+      renderProducts();
+      renderPages();
       renderOrders();
       renderChats();
-      applySavedOffsets();
     }
 
-    function renderActivePage() {
-      const p = (db.pages || [])[activePageIdx];
-      document.getElementById("pageTitle").textContent = p ? p.title : "";
-      document.getElementById("pageContent").textContent = p ? p.content : "";
-      const box = document.getElementById("customPageBox");
-      if (p) {
-        box.style.backgroundColor = p.bgColor || "#ffffff";
-        box.style.color = p.textColor || "#111827";
-      }
+    function renderBuilder() {
+      const s = db.settings || {};
+      document.getElementById("bStoreName").textContent = s.storeName || "شوبوكس";
+      document.getElementById("bHeroTitle").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
+      const btn = document.getElementById("bHeroBtn");
+      btn.textContent = s.heroButtonText || "تسوق الآن";
+      btn.style.display = s.hideHeroBtn ? "none" : "";
+      const hero = document.getElementById("bHero");
+      hero.style.backgroundColor = s.heroBgColor || "#f9fafb";
+      hero.style.color = s.heroTextColor || "#111827";
+      hero.style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
+
+      document.getElementById("bProductsGrid").innerHTML = (db.products || []).map((p, i) => `
+        <div class="b-prod editable" data-layout-key="prod_${p.id ?? i}">
+          ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" />` : ""}
+          <div style="font-weight:700;margin-top:6px;">${esc(p.name)}</div>
+          <div style="color:var(--bar);font-weight:800;">${Number(p.price || 0).toFixed(3)} ر.ع</div>
+        </div>
+      `).join("");
+
+      applyBuilderLayout();
+      bindDraggableElements();
     }
 
-    function handleFileUpload(input, target) {
-      const file = input.files && input.files[0];
-      if (!file || !file.type.startsWith("image/")) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = target === "hero" ? 1400 : 800;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          if (target === "hero") document.getElementById("inspImg").value = dataUrl;
-          if (target === "product") document.getElementById("inspProdImg").value = dataUrl;
+    function applyBuilderLayout() {
+      const map = db.layout || {};
+      document.querySelectorAll("#builderStage [data-layout-key]").forEach(el => {
+        const pos = map[el.dataset.layoutKey];
+        el.style.transform = pos ? `translate(${Number(pos.x || 0)}px, ${Number(pos.y || 0)}px)` : "";
+        el.classList.toggle("selected", el.dataset.layoutKey === selectedLayoutKey);
+      });
+    }
+
+    function bindDraggableElements() {
+      document.querySelectorAll("#builderStage .editable").forEach(el => {
+        el.onpointerdown = (e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          const key = el.dataset.layoutKey;
+          selectedLayoutKey = key;
+          document.getElementById("selectedKeyLabel").textContent = key;
+          const pos = (db.layout && db.layout[key]) || { x: 0, y: 0 };
+          dragState = { key, el, startX: e.clientX, startY: e.clientY, baseX: Number(pos.x || 0), baseY: Number(pos.y || 0) };
+          el.setPointerCapture(e.pointerId);
+          applyBuilderLayout();
+          if (key === "storeName") document.getElementById("selectedTextInput").value = db.settings.storeName || "";
+          if (key === "heroTitle") document.getElementById("selectedTextInput").value = db.settings.heroTitle || "";
+          if (key === "heroBtn") document.getElementById("selectedTextInput").value = db.settings.heroButtonText || "";
         };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+        el.onpointermove = (e) => {
+          if (!dragState || dragState.el !== el) return;
+          const x = Math.round(dragState.baseX + (e.clientX - dragState.startX));
+          const y = Math.round(dragState.baseY + (e.clientY - dragState.startY));
+          db.layout[dragState.key] = { x, y };
+          el.style.transform = `translate(${x}px, ${y}px)`;
+        };
+        el.onpointerup = () => { dragState = null; };
+      });
     }
 
-    document.addEventListener("pointerdown", (e) => {
-      if (!editMode || !adminToken) return;
-      if (e.target.closest("#inspector") || e.target.closest("#navTabs")) return;
-      const el = e.target.closest("[data-editable]");
-      if (!el) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (selectedTarget && selectedTarget.el) selectedTarget.el.classList.remove("selected-el");
-      el.classList.add("selected-el");
-      const kind = el.dataset.editable;
-      const idx = Number(el.dataset.idx ?? -1);
-      const layoutKey = el.dataset.layoutKey;
-      selectedTarget = { el, kind, idx, layoutKey };
-      openInspector(kind, idx, el, layoutKey);
-      const cur = (db.layout && db.layout[layoutKey]) || { x: 0, y: 0 };
-      dragState = { startX: e.clientX, startY: e.clientY, baseX: Number(cur.x || 0), baseY: Number(cur.y || 0), moved: false, layoutKey };
-    }, true);
-
-    document.addEventListener("pointermove", (e) => {
-      if (!dragState || !selectedTarget) return;
-      const dx = Math.round(e.clientX - dragState.startX);
-      const dy = Math.round(e.clientY - dragState.startY);
-      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
-      const nextX = dragState.baseX + dx;
-      const nextY = dragState.baseY + dy;
-      db.layout[dragState.layoutKey] = { x: nextX, y: nextY };
-      selectedTarget.el.style.transform = `translate(${nextX}px, ${nextY}px)`;
-      document.getElementById("inspX").value = nextX;
-      document.getElementById("inspY").value = nextY;
-    });
-
-    document.addEventListener("pointerup", () => {
-      if (!dragState) return;
-      const wasMoved = dragState.moved;
-      dragState = null;
-      if (wasMoved) saveAllDb("تم حفظ موقع العنصر");
-    });
-
-    function nudgeSelected(dx, dy) {
-      if (!selectedTarget) return;
-      const cur = (db.layout && db.layout[selectedTarget.layoutKey]) || { x: 0, y: 0 };
-      setSelectedOffset(Number(cur.x || 0) + dx, Number(cur.y || 0) + dy);
-      saveAllDb("تم تحديث موقع العنصر");
+    function applySelectedText(val) {
+      if (selectedLayoutKey === "storeName") { db.settings.storeName = val; document.getElementById("sStoreName").value = val; }
+      if (selectedLayoutKey === "heroTitle") { db.settings.heroTitle = val; document.getElementById("sHeroTitle").value = val; }
+      if (selectedLayoutKey === "heroBtn") { db.settings.heroButtonText = val; document.getElementById("sHeroBtnText").value = val; }
+      renderBuilder();
     }
 
-    function setSelectedOffset(x, y) {
-      if (!selectedTarget) return;
-      db.layout[selectedTarget.layoutKey] = { x: Number(x || 0), y: Number(y || 0) };
-      selectedTarget.el.style.transform = `translate(${Number(x || 0)}px, ${Number(y || 0)}px)`;
-      document.getElementById("inspX").value = Number(x || 0);
-      document.getElementById("inspY").value = Number(y || 0);
+    function resetSelectedPos() {
+      if (!selectedLayoutKey || !db.layout) return;
+      delete db.layout[selectedLayoutKey];
+      applyBuilderLayout();
     }
 
-    function resetSelectedOffset() { setSelectedOffset(0, 0); saveAllDb("تمت إعادة موقع العنصر"); }
-    function resetLayout() { db.layout = {}; applySavedOffsets(); saveAllDb("تمت إعادة جميع المواقع"); }
-
-    function openInspector(kind, idx, el, layoutKey) {
-      const insp = document.getElementById("inspector");
-      const pos = (db.layout && db.layout[layoutKey]) || { x: 0, y: 0 };
-      document.getElementById("inspLabel").textContent = "تحرير وتحريك: " + kind;
-      document.getElementById("inspTextWrap").style.display = kind === "heroBg" ? "none" : "block";
-      document.getElementById("inspImgWrap").style.display = kind === "heroBg" ? "block" : "none";
-      document.getElementById("inspProdFields").style.display = kind === "product" && db.products[idx] ? "block" : "none";
-      if (kind === "product" && db.products[idx]) {
-        const p = db.products[idx];
-        document.getElementById("inspText").value = p.name || p.title || "";
-        document.getElementById("inspPrice").value = p.price ?? 0;
-        document.getElementById("inspStock").value = p.stock ?? 0;
-        document.getElementById("inspProdImg").value = p.image || p.img || "";
-        document.getElementById("inspProdFile").value = "";
-      } else if (kind === "pageTitle" && db.pages[activePageIdx]) {
-        document.getElementById("inspText").value = db.pages[activePageIdx].title || "";
-      } else if (kind === "pageContent" && db.pages[activePageIdx]) {
-        document.getElementById("inspText").value = db.pages[activePageIdx].content || "";
-      } else {
-        document.getElementById("inspText").value = el.textContent.trim();
-      }
-      document.getElementById("inspX").value = Number(pos.x || 0);
-      document.getElementById("inspY").value = Number(pos.y || 0);
-      document.getElementById("inspBg").value = "#ffffff";
-      document.getElementById("inspColor").value = "#111827";
-      document.getElementById("inspImg").value = (db.settings && db.settings.heroBgImage) || "";
-      document.getElementById("inspFile").value = "";
-      insp.classList.add("open");
+    function resetAllLayout() {
+      db.layout = {};
+      applyBuilderLayout();
     }
 
-    function closeInspector() {
-      document.getElementById("inspector").classList.remove("open");
-      if (selectedTarget && selectedTarget.el) selectedTarget.el.classList.remove("selected-el");
-      selectedTarget = null;
+    function renderProducts() {
+      document.getElementById("productsTable").innerHTML = (db.products || []).map((p, i) => `
+        <tr>
+          <td>${p.image ? `<img class="thumb" src="${esc(p.image)}" />` : "-"}</td>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td>${Number(p.price || 0).toFixed(3)} ر.ع</td>
+          <td>${Number(p.stock ?? 0)}</td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn-ghost" onclick="editProduct(${i})">تعديل</button>
+            <button class="btn-danger" onclick="deleteProduct(${i})">حذف</button>
+          </td>
+        </tr>
+      `).join("");
     }
 
-    function applyInspector() {
-      if (!selectedTarget) return;
-      const { kind, idx } = selectedTarget;
-      const txt = document.getElementById("inspText").value;
-      const bg = document.getElementById("inspBg").value;
-      const col = document.getElementById("inspColor").value;
-      const img = document.getElementById("inspImg").value.trim();
-      db.settings = db.settings || {};
-      if (kind === "storeName") db.settings.storeName = txt;
-      else if (kind === "header") db.settings.barColor = bg;
-      else if (kind === "heroBg") { db.settings.heroBgColor = bg; db.settings.heroBgImage = img; }
-      else if (kind === "heroTitle") { db.settings.heroTitle = txt; db.settings.heroTextColor = col; }
-      else if (kind === "heroBtn") { db.settings.heroButtonText = txt; db.settings.hideHeroBtn = false; }
-      else if (kind === "product" && db.products[idx]) {
-        db.products[idx].name = txt;
-        db.products[idx].price = Number(document.getElementById("inspPrice").value || 0);
-        db.products[idx].stock = Number(document.getElementById("inspStock").value || 0);
-        db.products[idx].image = document.getElementById("inspProdImg").value.trim();
-      } else if (kind === "pageTitle" && db.pages[activePageIdx]) db.pages[activePageIdx].title = txt;
-      else if (kind === "pageContent" && db.pages[activePageIdx]) db.pages[activePageIdx].content = txt;
-      else if (kind === "pageBox" && db.pages[activePageIdx]) { db.pages[activePageIdx].bgColor = bg; db.pages[activePageIdx].textColor = col; }
-      renderAll();
-      saveAllDb("تم تطبيق وحفظ التعديل");
+    async function submitProduct() {
+      const name = document.getElementById("pName").value.trim();
+      const price = Number(document.getElementById("pPrice").value || 0);
+      const stock = Number(document.getElementById("pStock").value || 0);
+      const image = document.getElementById("pImage").value.trim();
+      if (!name) return alert("أدخل اسم المنتج");
+      const item = editingProdIdx >= 0
+        ? { ...db.products[editingProdIdx], name, price, stock, image }
+        : { id: "p_" + Date.now(), name, price, stock, image };
+      if (editingProdIdx >= 0) db.products[editingProdIdx] = item;
+      else db.products.push(item);
+      clearProductForm();
+      await saveAllDb("تم حفظ المنتج ومزامنته");
     }
 
-    function deleteSelectedElement() {
-      if (!selectedTarget) return;
-      const { kind, idx } = selectedTarget;
-      if (kind === "heroBtn") db.settings.hideHeroBtn = true;
-      else if (kind === "heroBg") { db.settings.heroBgImage = ""; db.settings.heroBgColor = "#ffffff"; }
-      else if (kind === "product" && idx >= 0) db.products.splice(idx, 1);
-      else if ((kind === "pageBox" || kind === "pageTitle" || kind === "pageContent") && db.pages[activePageIdx]) {
-        db.pages.splice(activePageIdx, 1); activePageIdx = 0; switchView("home");
-      }
-      closeInspector();
-      renderAll();
-      saveAllDb("تم حذف العنصر وحفظ التغيير");
+    function editProduct(i) {
+      const p = db.products[i];
+      if (!p) return;
+      editingProdIdx = i;
+      document.getElementById("prodFormTitle").textContent = "تعديل منتج";
+      document.getElementById("pName").value = p.name || "";
+      document.getElementById("pPrice").value = p.price ?? 0;
+      document.getElementById("pStock").value = p.stock ?? 0;
+      document.getElementById("pImage").value = p.image || "";
     }
 
-    function addProductQuick() {
-      const name = prompt("اسم المنتج الجديد:");
-      if (!name) return;
-      const price = Number(prompt("السعر:", "1") || 0);
-      const stock = Number(prompt("الكمية:", "10") || 10);
-      db.products.push({ id: Date.now(), name, price, stock, image: "" });
-      renderAll();
-      saveAllDb("تمت إضافة المنتج");
+    function clearProductForm() {
+      editingProdIdx = -1;
+      document.getElementById("prodFormTitle").textContent = "إضافة منتج";
+      document.getElementById("pName").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pStock").value = "10";
+      document.getElementById("pImage").value = "";
+      document.getElementById("pFile").value = "";
     }
 
-    function createNewPage() {
-      const title = document.getElementById("newPageTitle").value.trim();
-      const slug = document.getElementById("newPageSlug").value.trim() || ("page-" + Date.now());
-      const content = document.getElementById("newPageContent").value;
+    async function deleteProduct(i) {
+      db.products.splice(i, 1);
+      await saveAllDb("تم حذف المنتج ومزامنته");
+    }
+
+    async function addPage() {
+      const title = document.getElementById("pgTitle").value.trim();
+      const content = document.getElementById("pgContent").value.trim();
+      const bgColor = document.getElementById("pgBg").value || "#ffffff";
       if (!title) return;
-      db.pages.push({ title, slug, content, bgColor: "#ffffff", textColor: "#111827" });
-      document.getElementById("newPageTitle").value = "";
-      document.getElementById("newPageSlug").value = "";
-      document.getElementById("newPageContent").value = "";
-      renderAll();
-      saveAllDb("تمت إضافة الصفحة الجديدة");
+      db.pages.push({ id: "pg_" + Date.now(), title, content, bgColor, textColor: "#111827" });
+      document.getElementById("pgTitle").value = "";
+      document.getElementById("pgContent").value = "";
+      await saveAllDb("تمت إضافة الصفحة");
     }
 
-    function renderPagesManager() {
-      document.getElementById("pagesListAdmin").innerHTML = (db.pages || []).map((p, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;">
+    function renderPages() {
+      document.getElementById("pagesList").innerHTML = (db.pages || []).map((p, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
           <strong>${esc(p.title)}</strong>
-          <div style="display:flex;gap:8px;">
-            <button class="ghost" onclick="switchView('page',${i})">فتح</button>
-            <button class="danger" onclick="removePage(${i})">حذف</button>
-          </div>
+          <button class="btn-danger" onclick="deletePage(${i})">حذف</button>
         </div>
       `).join("") || "لا توجد صفحات إضافية.";
     }
 
-    function removePage(i) { db.pages.splice(i, 1); renderAll(); saveAllDb("تم حذف الصفحة"); }
+    async function deletePage(i) {
+      db.pages.splice(i, 1);
+      await saveAllDb("تم حذف الصفحة");
+    }
 
     function renderOrders() {
-      const orders = db.orders || [];
-      document.getElementById("ordersList").innerHTML = orders.length ? orders.slice().reverse().map(o => `
-        <div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:8px;">
-          <strong>طلب #${esc(o.orderNum || o.id)}</strong> — ${esc(o.name || "")} — ${esc(o.status || "جديد")}
-          ${o.chatId ? `<button class="ghost" style="margin-right:8px;" onclick="jumpChat('${esc(o.chatId)}')">رد خاص</button>` : ""}
-        </div>
-      `).join("") : "لا توجد طلبات.";
+      document.getElementById("ordersTable").innerHTML = (db.orders || []).map((o, i) => `
+        <tr>
+          <td>${esc(o.orderNum || i + 1)}</td>
+          <td>${esc(o.name || "-")}</td>
+          <td>${esc(o.phone || "-")}</td>
+          <td>${Number(o.total || 0).toFixed(3)} ر.ع</td>
+          <td>${esc(o.status || "جديد")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5">لا توجد طلبات.</td></tr>`;
     }
-
-    function jumpChat(chatId) { activeChatId = chatId; switchView("chat"); renderChats(); }
 
     function renderChats() {
-      const chats = db.chats || {};
-      const ids = Object.keys(chats);
+      const ids = Object.keys(db.chats || {});
       if (!activeChatId && ids.length) activeChatId = ids[0];
-      document.getElementById("customersList").innerHTML = ids.map(id => {
-        const c = chats[id] || {};
-        return `<button class="cust-item ${id === activeChatId ? "active" : ""}" onclick="activeChatId='${esc(id)}';renderChats();">
-          <div style="font-weight:800;">${esc(c.name || id)}</div>
-          <div style="font-size:12px;color:#6b7280;">${esc(id)}</div>
-        </button>`;
-      }).join("") || '<div style="padding:12px;">لا توجد محادثات.</div>';
-      const cur = (chats[activeChatId] || {}).messages || [];
-      document.getElementById("activeChatHeader").textContent = activeChatId ? ("محادثة الزبون: " + activeChatId) : "اختر زبوناً";
-      document.getElementById("chatBox").innerHTML = cur.map(m =>
-        `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`
-      ).join("");
+      document.getElementById("chatUsers").innerHTML = ids.map(id => `
+        <div class="chat-item ${id === activeChatId ? "active" : ""}" onclick="selectChat('${esc(id)}')">${esc(id)}</div>
+      `).join("") || `<div style="padding:12px;">لا توجد محادثات.</div>`;
+
+      const msgs = ((db.chats || {})[activeChatId] || {}).messages || [];
+      const box = document.getElementById("adminChatMsgs");
+      box.innerHTML = msgs.map(m => `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
     }
 
-    async function sendReply() {
-      const input = document.getElementById("replyInput");
-      const text = input.value.trim();
+    function selectChat(id) {
+      activeChatId = id;
+      renderChats();
+    }
+
+    async function sendAdminReply() {
+      const inp = document.getElementById("adminReplyInput");
+      const text = inp.value.trim();
       if (!activeChatId || !text) return;
-      const res = await fetch("/api/admin/chat/reply", { method: "POST", headers: authHeaders(), body: JSON.stringify({ chatId: activeChatId, text }) });
-      if (res.ok) { input.value = ""; await loadDb(); }
+      const res = await fetch("/api/admin/chat/reply", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ chatId: activeChatId, text })
+      });
+      if (res.ok) {
+        inp.value = "";
+        notifyCustomers();
+        await loadDb();
+      }
     }
 
     async function changePin() {
       const newPin = document.getElementById("newPinInput").value.trim();
-      if (newPin.length < 4) return;
-      const res = await fetch("/api/admin/pin", { method: "POST", headers: authHeaders(), body: JSON.stringify({ newPin }) });
-      document.getElementById("statusMsg").innerHTML = res.ok ? '<span class="ok">تم تحديث PIN</span>' : '<span class="err">فشل التحديث</span>';
-      if (res.ok) document.getElementById("newPinInput").value = "";
+      if (newPin.length < 4) return alert("الرمز يجب أن يكون 4 أحرف على الأقل");
+      const res = await fetch("/api/admin/pin", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ newPin })
+      });
+      if (res.ok) {
+        document.getElementById("newPinInput").value = "";
+        setStatus("تم تحديث رمز PIN");
+      }
     }
 
-    if (adminToken) {
-      document.getElementById("loginGate").style.display = "none";
-      document.getElementById("navTabs").style.display = "flex";
-      switchView("home");
-      loadDb(true);
+    if (token) {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      loadDb();
+      setInterval(() => {
+        if (document.getElementById("tab-chats").classList.contains("active")) loadDb();
+      }, 4000);
     }
   </script>
 </body>
 </html>
+     
+
+
+     
+    
+  
+
+
+
+
+   
+
+
+ 
