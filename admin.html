@@ -5,128 +5,278 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة الإدارة - شوبوكس</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #1f2937; }
-    header { background: #111827; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    main { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
-    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    button { cursor: pointer; border: 0; border-radius: 8px; padding: 9px 14px; background: #2563eb; color: #fff; font-weight: 600; }
-    button.secondary { background: #e5e7eb; color: #111827; }
-    button.danger { background: #dc2626; }
-    input, textarea, select { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; margin: 6px 0 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: right; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .hidden { display: none; }
-    .msg-box { max-height: 280px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; background: #fafafa; }
-    .msg { padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; }
-    .msg.admin { background: #dbeafe; }
-    .msg.customer { background: #e5e7eb; }
-    .status { font-size: 13px; margin-top: 8px; color: #047857; }
-    .err { color: #b91c1c; }
+    :root {
+      --bar: #d32f2f;
+      --hero-bg: #ffffff;
+      --hero-text: #111827;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #111827; }
+
+    /* نفس شريط المستخدم العلوي */
+    header {
+      background: var(--bar);
+      color: #fff;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .nav { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .nav button {
+      background: transparent;
+      color: #fff;
+      border: 0;
+      padding: 4px 0;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: .92;
+    }
+    .nav button:hover,
+    .nav button.active { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+
+    /* شاشة الدخول الآمنة */
+    #loginGate {
+      min-height: calc(100vh - 58px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #f9fafb;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.06);
+    }
+
+    /* نفس واجهة المستخدم الرئيسية */
+    .hero {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      min-height: calc(100vh - 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      background-size: cover;
+      background-position: center;
+    }
+    .hero h1 { margin: 0 0 22px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 800; }
+    .hero .cta {
+      background: var(--bar);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    main { max-width: 1160px; margin: 0 auto; padding: 26px 20px 72px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .section-title { font-size: 23px; font-weight: 800; margin: 0 0 16px; }
+
+    .box { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fff; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .prod {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+    .price { font-size: 17px; font-weight: 800; color: var(--bar); }
+    .stock { font-size: 13px; color: #6b7280; }
+
+    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    button.dark { background: #111827; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+    button.danger { background: #b91c1c; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #fff; color: #111827; border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+
+    /* دردشة الزبائن: قائمة الزبائن + رد خاص لكل زبون */
+    .chat-layout { display: grid; grid-template-columns: 290px 1fr; gap: 16px; }
+    @media (max-width: 820px) { .chat-layout { grid-template-columns: 1fr; } }
+    .cust-list { border: 1px solid var(--border); border-radius: 10px; max-height: 460px; overflow-y: auto; }
+    .cust-item { padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; text-align: right; background: #fff; width: 100%; border-left: 0; border-right: 0; border-top: 0; }
+    .cust-item.active { background: #fef2f2; border-right: 4px solid var(--bar); }
+    .msg-box { height: 340px; overflow-y: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .msg { padding: 9px 12px; border-radius: 10px; font-size: 14px; max-width: 82%; white-space: pre-wrap; }
+    .msg.admin { background: #fee2e2; align-self: flex-start; }
+    .msg.customer { background: #e5e7eb; align-self: flex-end; }
+
+    .order-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .err { color: #b91c1c; font-size: 14px; font-weight: 700; }
+    .ok { color: #047857; font-size: 14px; font-weight: 700; }
   </style>
 </head>
 <body>
   <header>
-    <strong id="hdrTitle">لوحة الإدارة - شوبوكس</strong>
-    <div id="hdrActions" class="hidden">
-      <button class="secondary" onclick="logout()">تسجيل خروج</button>
-    </div>
+    <div class="brand" id="storeTitle">شوبوكس</div>
+    <nav class="nav" id="navTabs" style="display:none;">
+      <button class="active" data-view="home" onclick="switchView('home')">الرئيسية</button>
+      <button data-view="products" onclick="switchView('products')">المنتجات</button>
+      <span id="dynamicNav" style="display:contents;"></span>
+      <button data-view="orders" onclick="switchView('orders')">الطلبات (<span id="ordersCount">0</span>)</button>
+      <button data-view="chat" onclick="switchView('chat')">الدردشة</button>
+      <button data-view="manage" onclick="switchView('manage')">التحكم الكامل</button>
+      <button onclick="logoutAdmin()">خروج</button>
+    </nav>
   </header>
 
-  <main>
-    <section id="loginCard" class="card" style="max-width:420px;margin:60px auto;">
-      <h2>دخول الإدارة</h2>
-      <label>رمز PIN</label>
-      <input id="pinInput" type="password" placeholder="أدخل رمز الدخول" />
-      <button onclick="login()">دخول</button>
-      <div id="loginErr" class="status err"></div>
+  <!-- بوابة الدخول الآمنة -->
+  <section id="loginGate">
+    <div class="login-card">
+      <h2 style="margin-top:0;">دخول الإدارة</h2>
+      <label for="pinInput" style="display:block;font-size:13px;margin-bottom:6px;">رمز PIN</label>
+      <input id="pinInput" type="password" autocomplete="current-password" placeholder="أدخل رمز PIN" onkeydown="if(event.key==='Enter')loginAdmin()" />
+      <button class="primary" style="width:100%;" onclick="loginAdmin()">دخول</button>
+      <div id="loginError" class="err" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- الواجهة الرئيسية المطابقة لنسخة المستخدم -->
+  <section class="hero view" id="view-home">
+    <h1 id="heroTitle">تسوق أكثر وبسعر أقل</h1>
+    <button class="cta" id="heroBtn" onclick="switchView('products')">تسوق الآن</button>
+  </section>
+
+  <main id="mainWrap" style="display:none;">
+    <!-- المنتجات + التعديل السريع -->
+    <section id="view-products" class="view">
+      <h2 class="section-title">المنتجات</h2>
+      <div class="box">
+        <h3 style="margin-top:0;">إضافة منتج جديد</h3>
+        <div class="row2">
+          <input id="newProdName" placeholder="اسم المنتج" />
+          <input id="newProdPrice" type="number" step="0.001" placeholder="السعر (ر.ع)" />
+          <input id="newProdStock" type="number" placeholder="الكمية المتوفرة" />
+        </div>
+        <button class="primary" onclick="addProduct()">إضافة المنتج</button>
+      </div>
+      <div id="productsGrid" class="grid"></div>
     </section>
 
-    <section id="panel" class="hidden">
-      <div class="tabs">
-        <button class="secondary" onclick="showTab('settings')">الإعدادات</button>
-        <button class="secondary" onclick="showTab('products')">المنتجات</button>
-        <button class="secondary" onclick="showTab('discounts')">الخصومات</button>
-        <button class="secondary" onclick="showTab('pages')">الصفحات</button>
-        <button class="secondary" onclick="showTab('orders')">الطلبات</button>
-        <button class="secondary" onclick="showTab('customers')">العملاء</button>
-        <button class="secondary" onclick="showTab('chat')">المحادثات</button>
+    <!-- الصفحات الديناميكية -->
+    <section id="view-page" class="view">
+      <div class="box">
+        <h2 class="section-title" id="pageTitle"></h2>
+        <div id="pageContent" style="white-space:pre-wrap;line-height:1.8;"></div>
       </div>
+    </section>
 
-      <div id="tab-settings" class="card">
-        <h3>إعدادات المتجر</h3>
-        <div class="row">
-          <div><label>اسم المتجر</label><input id="storeName" /></div>
-          <div><label>عنوان الواجهة</label><input id="heroTitle" /></div>
-          <div><label>لون الشريط</label><input id="barColor" type="color" /></div>
-          <div><label>تغيير رمز PIN (اختياري)</label><input id="newPin" type="password" placeholder="اتركه فارغاً للإبقاء عليه" /></div>
+    <!-- الطلبات -->
+    <section id="view-orders" class="view">
+      <h2 class="section-title">الطلبات</h2>
+      <div id="ordersList"></div>
+    </section>
+
+    <!-- الدردشة: رد خاص لكل زبون -->
+    <section id="view-chat" class="view">
+      <h2 class="section-title">الدردشة مع الزبائن</h2>
+      <div class="chat-layout">
+        <div class="cust-list" id="customersList"></div>
+        <div class="box" style="margin:0;">
+          <div id="activeChatHeader" style="font-weight:800;margin-bottom:10px;">اختر زبوناً للرد عليه</div>
+          <div id="chatBox" class="msg-box"></div>
+          <div style="display:flex;gap:8px;">
+            <input id="adminReplyText" style="margin:0;" placeholder="اكتب ردك الخاص لهذا الزبون..." onkeydown="if(event.key==='Enter')sendAdminReply()" />
+            <button class="primary" onclick="sendAdminReply()">إرسال</button>
+          </div>
         </div>
-        <label><input id="autoEnabled" type="checkbox" style="width:auto;" /> تفعيل الرد التلقائي</label>
-        <textarea id="autoText" rows="2" placeholder="نص الرد التلقائي"></textarea>
-        <button onclick="saveSettings()">حفظ الإعدادات</button>
       </div>
+    </section>
 
-      <div id="tab-products" class="card hidden">
-        <h3>إدارة المنتجات</h3>
-        <div class="row">
-          <input id="prodName" placeholder="اسم المنتج" />
-          <input id="prodPrice" type="number" step="0.001" placeholder="السعر (ر.ع)" />
-          <input id="prodStock" type="number" placeholder="المخزون" />
+    <!-- التحكم الكامل (الهوية، الصفحات، الخصومات، PIN) -->
+    <section id="view-manage" class="view">
+      <div class="box">
+        <h2 class="section-title">إعدادات المتجر والواجهة</h2>
+        <div class="row2">
+          <input id="setStoreName" placeholder="اسم المتجر" />
+          <input id="setHeroTitle" placeholder="عنوان الواجهة" />
+          <input id="setHeroBtn" placeholder="نص زر الواجهة" />
+          <input id="setBarColor" placeholder="لون الشريط (مثال: #d32f2f)" />
+          <input id="setHeroBg" placeholder="لون خلفية الواجهة (مثال: #ffffff)" />
+          <input id="setHeroImg" placeholder="رابط صورة خلفية الواجهة (اختياري)" />
         </div>
-        <button onclick="addProduct()">إضافة منتج</button>
-        <table><thead><tr><th>الاسم</th><th>السعر</th><th>المخزون</th><th>إجراء</th></tr></thead><tbody id="prodRows"></tbody></table>
+        <button class="primary" onclick="saveSettings()">حفظ الإعدادات</button>
+        <div id="manageFeedback" style="margin-top:10px;"></div>
       </div>
 
-      <div id="tab-discounts" class="card hidden">
-        <h3>أكواد الخصم</h3>
-        <div class="row">
-          <input id="discCode" placeholder="الكود (مثال: SAVE5)" />
-          <input id="discAmount" type="number" step="0.001" placeholder="قيمة الخصم (ر.ع)" />
-        </div>
-        <button onclick="addDiscount()">إضافة كود</button>
-        <table><thead><tr><th>الكود</th><th>القيمة</th><th>إجراء</th></tr></thead><tbody id="discRows"></tbody></table>
+      <div class="box">
+        <h3 style="margin-top:0;">الصفحات الإضافية (مثل: جيمنج)</h3>
+        <div id="pagesEditor"></div>
+        <button class="ghost" onclick="addPageRow()">+ إضافة صفحة</button>
+        <button class="primary" onclick="savePages()">حفظ الصفحات</button>
       </div>
 
-      <div id="tab-pages" class="card hidden">
-        <h3>الصفحات الديناميكية</h3>
-        <input id="pageTitle" placeholder="عنوان الصفحة" />
-        <textarea id="pageContent" rows="3" placeholder="محتوى الصفحة"></textarea>
-        <button onclick="addPage()">إضافة صفحة</button>
-        <table><thead><tr><th>العنوان</th><th>إجراء</th></tr></thead><tbody id="pageRows"></tbody></table>
+      <div class="box">
+        <h3 style="margin-top:0;">أكواد الخصم</h3>
+        <div id="discountsEditor"></div>
+        <button class="ghost" onclick="addDiscountRow()">+ إضافة كود خصم</button>
+        <button class="primary" onclick="saveDiscounts()">حفظ الخصومات</button>
       </div>
 
-      <div id="tab-orders" class="card hidden">
-        <h3>الطلبات</h3>
-        <table><thead><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody id="orderRows"></tbody></table>
+      <div class="box">
+        <h3 style="margin-top:0;">تغيير رمز PIN الإدارة</h3>
+        <input id="newPinInput" type="password" placeholder="رمز PIN الجديد (4 أرقام أو أكثر)" />
+        <button class="dark" onclick="changeAdminPin()">تحديث رمز PIN</button>
       </div>
-
-      <div id="tab-customers" class="card hidden">
-        <h3>العملاء المحفوظون</h3>
-        <table><thead><tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>Chat ID</th></tr></thead><tbody id="custRows"></tbody></table>
-      </div>
-
-      <div id="tab-chat" class="card hidden">
-        <h3>المحادثات</h3>
-        <select id="chatSelect" onchange="renderChat()"></select>
-        <div id="chatBox" class="msg-box"></div>
-        <input id="chatReply" placeholder="اكتب رد الإدارة..." />
-        <button onclick="sendReply()">إرسال الرد</button>
-      </div>
-
-      <div id="globalStatus" class="status"></div>
     </section>
   </main>
 
   <script>
     const TOKEN_KEY = "shobox_admin_token";
-    let db = null;
+    let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
+    let db = { settings: {}, products: [], discounts: [], pages: [], orders: [], chats: {} };
+    let currentView = "home";
+    let activePageIdx = 0;
+    let activeChatId = null;
 
-    const getToken = () => sessionStorage.getItem(TOKEN_KEY) || "";
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    async function login() {
-      const pin = document.getElementById("pinInput").value;
+    function authHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + adminToken,
+        "X-Admin-Token": adminToken
+      };
+    }
+
+    async function loginAdmin() {
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "";
+      const pin = document.getElementById("pinInput").value.trim();
+      if (!pin) { errEl.textContent = "أدخل رمز PIN"; return; }
+
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -134,179 +284,331 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) {
-        document.getElementById("loginErr").textContent = data.error || "فشل الدخول";
+        errEl.textContent = data.error || "فشل تسجيل الدخول";
         return;
       }
-      sessionStorage.setItem(TOKEN_KEY, data.token);
-      document.getElementById("loginErr").textContent = "";
+      adminToken = data.token;
+      sessionStorage.setItem(TOKEN_KEY, adminToken);
+      document.getElementById("pinInput").value = "";
+      showDashboard();
       await loadAdminDb();
     }
 
-    function logout() {
+    function logoutAdmin() {
+      adminToken = "";
       sessionStorage.removeItem(TOKEN_KEY);
-      db = null;
-      document.getElementById("panel").classList.add("hidden");
-      document.getElementById("hdrActions").classList.add("hidden");
-      document.getElementById("loginCard").classList.remove("hidden");
+      document.getElementById("navTabs").style.display = "none";
+      document.getElementById("mainWrap").style.display = "none";
+      document.getElementById("view-home").classList.remove("active");
+      document.getElementById("loginGate").style.display = "flex";
+    }
+
+    function showDashboard() {
+      document.getElementById("loginGate").style.display = "none";
+      document.getElementById("navTabs").style.display = "flex";
+      switchView(currentView, activePageIdx);
+    }
+
+    function switchView(view, pageIdx = 0) {
+      if (!adminToken) return;
+      currentView = view;
+      activePageIdx = pageIdx;
+
+      const isHome = view === "home";
+      document.getElementById("view-home").classList.toggle("active", isHome);
+      document.getElementById("mainWrap").style.display = isHome ? "none" : "block";
+
+      document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
+      if (!isHome) document.getElementById("view-" + view).classList.add("active");
+
+      document.querySelectorAll("#navTabs button").forEach(b => b.classList.remove("active"));
+      const sel = view === "page" ? `#navTabs button[data-view="page"][data-page="${pageIdx}"]` : `#navTabs button[data-view="${view}"]`;
+      document.querySelector(sel)?.classList.add("active");
+
+      if (view === "page") {
+        const p = (db.pages || [])[pageIdx];
+        document.getElementById("pageTitle").textContent = p ? p.title : "";
+        document.getElementById("pageContent").textContent = p ? p.content : "";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function loadAdminDb() {
-      const res = await fetch("/api/db", {
-        headers: { "X-Admin-Token": getToken() },
-        cache: "no-store"
-      });
-      if (res.status === 401) return logout();
-      db = await res.json();
-      document.getElementById("loginCard").classList.add("hidden");
-      document.getElementById("panel").classList.remove("hidden");
-      document.getElementById("hdrActions").classList.remove("hidden");
-      renderAll();
-    }
-
-    async function saveDb(note = "تم الحفظ") {
-      const res = await fetch("/api/db", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Admin-Token": getToken()
-        },
-        body: JSON.stringify(db)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        document.getElementById("globalStatus").innerHTML = `<span class="err">${esc(data.error || "خطأ في الحفظ")}</span>`;
+      if (!adminToken) return;
+      const res = await fetch("/api/admin/db", { headers: authHeaders(), cache: "no-store" });
+      if (res.status === 401 || res.status === 403 || res.status === 503) {
+        logoutAdmin();
         return;
       }
-      db = data;
-      renderAll();
-      document.getElementById("globalStatus").textContent = note;
+      db = await res.json();
+      applyTheme(db.settings || {});
+      renderProducts();
+      renderOrders();
+      renderCustomers();
+      renderManageForms();
     }
 
-    function showTab(name) {
-      for (const el of document.querySelectorAll("[id^='tab-']")) el.classList.add("hidden");
-      document.getElementById("tab-" + name).classList.remove("hidden");
+    function applyTheme(s) {
+      const root = document.documentElement.style;
+      if (s.barColor) root.setProperty("--bar", s.barColor);
+      if (s.heroBgColor) root.setProperty("--hero-bg", s.heroBgColor);
+      if (s.heroTextColor) root.setProperty("--hero-text", s.heroTextColor);
+
+      const hero = document.getElementById("view-home");
+      hero.style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
+
+      document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
+      document.getElementById("heroTitle").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
+      document.getElementById("heroBtn").textContent = s.heroButtonText || "تسوق الآن";
+
+      const dyn = document.getElementById("dynamicNav");
+      dyn.innerHTML = (db.pages || []).map((p, idx) =>
+        `<button data-view="page" data-page="${idx}" onclick="switchView('page',${idx})">${esc(p.title)}</button>`
+      ).join("");
+      switchView(currentView, activePageIdx);
     }
 
-    function renderAll() {
-      const s = db.settings || {};
-      document.getElementById("hdrTitle").textContent = "لوحة الإدارة - " + (s.storeName || "شوبوكس");
-      document.getElementById("storeName").value = s.storeName || "";
-      document.getElementById("heroTitle").value = s.heroTitle || "";
-      document.getElementById("barColor").value = s.barColor || "#d32f2f";
-      document.getElementById("autoEnabled").checked = Boolean(s.autoEnabled);
-      document.getElementById("autoText").value = s.autoText || "";
-
-      document.getElementById("prodRows").innerHTML = (db.products || []).map((p, i) => `
-        <tr><td>${esc(p.name)}</td><td>${esc(p.price)}</td><td>${esc(p.stock)}</td>
-        <td><button class="danger" onclick="delItem('products',${i})">حذف</button></td></tr>`).join("");
-
-      document.getElementById("discRows").innerHTML = (db.discounts || []).map((d, i) => `
-        <tr><td>${esc(d.code)}</td><td>${esc(d.amount)}</td>
-        <td><button class="danger" onclick="delItem('discounts',${i})">حذف</button></td></tr>`).join("");
-
-      document.getElementById("pageRows").innerHTML = (db.pages || []).map((p, i) => `
-        <tr><td>${esc(p.title)}</td>
-        <td><button class="danger" onclick="delItem('pages',${i})">حذف</button></td></tr>`).join("");
-
-      document.getElementById("orderRows").innerHTML = (db.orders || []).slice().reverse().map(o => `
-        <tr><td>#${esc(o.num)}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${esc(o.total)}</td><td>${esc(o.status)}</td></tr>`).join("");
-
-      document.getElementById("custRows").innerHTML = (db.customers || []).map(c => `
-        <tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td><td>${esc(c.chatId)}</td></tr>`).join("");
-
-      const chatIds = [...new Set((db.messages || []).map(m => m.chatId).filter(Boolean))];
-      const sel = document.getElementById("chatSelect");
-      const prev = sel.value;
-      sel.innerHTML = chatIds.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join("");
-      if (prev && chatIds.includes(prev)) sel.value = prev;
-      renderChat();
+    async function saveDb(nextDb, feedbackMsg = "تم الحفظ") {
+      const res = await fetch("/api/admin/db", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(nextDb)
+      });
+      const fb = document.getElementById("manageFeedback");
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        fb.innerHTML = `<span class="err">${esc(d.error || "تعذر الحفظ")}</span>`;
+        return;
+      }
+      fb.innerHTML = `<span class="ok">${esc(feedbackMsg)}</span>`;
+      await loadAdminDb();
     }
 
-    async function saveSettings() {
-      db.settings = db.settings || {};
-      db.settings.storeName = document.getElementById("storeName").value.trim();
-      db.settings.heroTitle = document.getElementById("heroTitle").value.trim();
-      db.settings.barColor = document.getElementById("barColor").value;
-      db.settings.autoEnabled = document.getElementById("autoEnabled").checked;
-      db.settings.autoText = document.getElementById("autoText").value.trim();
-      const newPin = document.getElementById("newPin").value;
-      if (newPin) db.settings.adminPin = newPin;
-      document.getElementById("newPin").value = "";
-      await saveDb("تم حفظ الإعدادات");
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = (db.products || []).map(p => `
+        <div class="prod">
+          <div>
+            <input value="${esc(p.name)}" id="pname_${p.id}" placeholder="اسم المنتج" />
+            <input type="number" step="0.001" value="${esc(p.price)}" id="pprice_${p.id}" placeholder="السعر" />
+            <input type="number" value="${esc(p.stock)}" id="pstock_${p.id}" placeholder="المخزون" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="dark" style="flex:1;" onclick="updateProduct(${p.id})">حفظ</button>
+            <button class="danger" onclick="deleteProduct(${p.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     async function addProduct() {
-      const name = document.getElementById("prodName").value.trim();
-      const price = Number(document.getElementById("prodPrice").value);
-      const stock = parseInt(document.getElementById("prodStock").value, 10);
-      if (!name || isNaN(price) || isNaN(stock)) return;
-      db.products.push({ id: Date.now(), name, price, stock });
-      await saveDb("تمت إضافة المنتج");
+      const name = document.getElementById("newProdName").value.trim();
+      const price = Number(document.getElementById("newProdPrice").value);
+      const stock = Number(document.getElementById("newProdStock").value || 0);
+      if (!name || isNaN(price)) return;
+      const next = structuredClone(db);
+      const nextId = Math.max(0, ...(next.products || []).map(x => Number(x.id) || 0)) + 1;
+      next.products.push({ id: nextId, name, price, stock });
+      document.getElementById("newProdName").value = "";
+      document.getElementById("newProdPrice").value = "";
+      document.getElementById("newProdStock").value = "";
+      await saveDb(next, "تمت إضافة المنتج");
     }
 
-    async function addDiscount() {
-      const code = document.getElementById("discCode").value.trim().toUpperCase();
-      const amount = Number(document.getElementById("discAmount").value);
-      if (!code || isNaN(amount)) return;
-      db.discounts.push({ code, amount });
-      await saveDb("تمت إضافة الخصم");
+    async function updateProduct(id) {
+      const next = structuredClone(db);
+      const prod = next.products.find(x => x.id === id);
+      if (!prod) return;
+      prod.name = document.getElementById("pname_" + id).value.trim() || prod.name;
+      prod.price = Number(document.getElementById("pprice_" + id).value);
+      prod.stock = Number(document.getElementById("pstock_" + id).value);
+      await saveDb(next, "تم تحديث المنتج");
     }
 
-    async function addPage() {
-      const title = document.getElementById("pageTitle").value.trim();
-      const content = document.getElementById("pageContent").value.trim();
-      if (!title) return;
-      db.pages.push({ id: Date.now(), title, content });
-      await saveDb("تمت إضافة الصفحة");
+    async function deleteProduct(id) {
+      const next = structuredClone(db);
+      next.products = next.products.filter(x => x.id !== id);
+      await saveDb(next, "تم حذف المنتج");
     }
 
-    async function delItem(key, idx) {
-      db[key].splice(idx, 1);
-      await saveDb("تم الحذف");
+    function renderOrders() {
+      const orders = db.orders || [];
+      document.getElementById("ordersCount").textContent = orders.length;
+      const el = document.getElementById("ordersList");
+      if (!orders.length) { el.innerHTML = '<div class="box">لا توجد طلبات بعد.</div>'; return; }
+      el.innerHTML = orders.slice().reverse().map(o => `
+        <div class="order-card">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <strong>طلب #${esc(o.orderNum || o.id)}</strong>
+            <span>${esc(o.status || "جديد")}</span>
+          </div>
+          <div style="font-size:14px;margin-top:6px;">الزبون: ${esc(o.name)} — ${esc(o.phone)} — المعرّف: ${esc(o.chatId)}</div>
+          <div style="font-size:14px;margin-top:4px;">الإجمالي: ${Number(o.total || 0).toFixed(3)} ر.ع</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="ghost" onclick="setOrderStatus('${esc(o.id)}','قيد التجهيز')">قيد التجهيز</button>
+            <button class="primary" onclick="setOrderStatus('${esc(o.id)}','مكتمل')">مكتمل</button>
+            <button class="ghost" onclick="openCustomerChat('${esc(o.chatId)}')">مراسلة الزبون</button>
+          </div>
+        </div>
+      `).join("");
     }
 
-    function renderChat() {
-      const cid = document.getElementById("chatSelect").value;
+    async function setOrderStatus(id, status) {
+      const next = structuredClone(db);
+      const ord = next.orders.find(x => String(x.id) === String(id));
+      if (!ord) return;
+      ord.status = status;
+      await saveDb(next, "تم تحديث حالة الطلب");
+    }
+
+    function openCustomerChat(chatId) {
+      if (!chatId) return;
+      activeChatId = chatId;
+      switchView("chat");
+      renderCustomers();
+    }
+
+    function renderCustomers() {
+      const chats = db.chats || {};
+      const ids = Object.keys(chats);
+      if (!activeChatId && ids.length) activeChatId = ids[0];
+
+      const list = document.getElementById("customersList");
+      list.innerHTML = ids.length ? ids.map(id => {
+        const c = chats[id] || {};
+        const last = (c.messages || []).slice(-1)[0];
+        return `<button class="cust-item ${id === activeChatId ? "active" : ""}" onclick="selectCustomer('${esc(id)}')">
+          <div style="font-weight:800;">${esc(c.name || id)}</div>
+          <div style="font-size:12px;color:#6b7280;">${esc(last ? last.text : "لا توجد رسائل")}</div>
+        </button>`;
+      }).join("") : '<div style="padding:14px;color:#6b7280;">لا توجد محادثات بعد.</div>';
+
+      renderActiveChat();
+    }
+
+    function selectCustomer(id) {
+      activeChatId = id;
+      renderCustomers();
+    }
+
+    function renderActiveChat() {
       const box = document.getElementById("chatBox");
-      const list = (db.messages || []).filter(m => m.chatId === cid);
-      box.innerHTML = list.map(m => `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}"><strong>${m.sender === "admin" ? "الإدارة" : "العميل"}:</strong> ${esc(m.text)}</div>`).join("");
+      const head = document.getElementById("activeChatHeader");
+      if (!activeChatId) { head.textContent = "اختر زبوناً للرد عليه"; box.innerHTML = ""; return; }
+      const c = (db.chats || {})[activeChatId] || { messages: [] };
+      head.textContent = `محادثة الزبون: ${c.name || activeChatId} (${activeChatId})`;
+      box.innerHTML = (c.messages || []).map(m =>
+        `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`
+      ).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    async function sendReply() {
-      const cid = document.getElementById("chatSelect").value;
-      const input = document.getElementById("chatReply");
+    async function sendAdminReply() {
+      if (!activeChatId) return;
+      const input = document.getElementById("adminReplyText");
       const text = input.value.trim();
-      if (!cid || !text) return;
-      db.messages.push({ chatId: cid, sender: "admin", text });
-      input.value = "";
-      await saveDb("تم إرسال الرد");
+      if (!text) return;
+      const res = await fetch("/api/admin/chat/reply", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ chatId: activeChatId, text })
+      });
+      if (res.ok) { input.value = ""; await loadAdminDb(); }
     }
 
-    if (getToken()) loadAdminDb();
+    function renderManageForms() {
+      const s = db.settings || {};
+      document.getElementById("setStoreName").value = s.storeName || "";
+      document.getElementById("setHeroTitle").value = s.heroTitle || "";
+      document.getElementById("setHeroBtn").value = s.heroButtonText || "";
+      document.getElementById("setBarColor").value = s.barColor || "";
+      document.getElementById("setHeroBg").value = s.heroBgColor || "";
+      document.getElementById("setHeroImg").value = s.heroBgImage || "";
+
+      document.getElementById("pagesEditor").innerHTML = (db.pages || []).map((p, i) => `
+        <div class="row2" style="margin-bottom:8px;">
+          <input data-page-title="${i}" value="${esc(p.title)}" placeholder="عنوان الصفحة (مثل: جيمنج)" />
+          <input data-page-content="${i}" value="${esc(p.content)}" placeholder="محتوى الصفحة" />
+        </div>
+      `).join("");
+
+      document.getElementById("discountsEditor").innerHTML = (db.discounts || []).map((d, i) => `
+        <div class="row2" style="margin-bottom:8px;">
+          <input data-disc-code="${i}" value="${esc(d.code)}" placeholder="الكود" />
+          <input data-disc-pct="${i}" type="number" value="${esc(d.percent)}" placeholder="نسبة الخصم %" />
+        </div>
+      `).join("");
+    }
+
+    function addPageRow() {
+      db.pages = db.pages || [];
+      db.pages.push({ title: "", content: "" });
+      renderManageForms();
+    }
+
+    async function savePages() {
+      const next = structuredClone(db);
+      const titles = [...document.querySelectorAll("[data-page-title]")];
+      next.pages = titles.map((el, i) => ({
+        title: el.value.trim(),
+        content: document.querySelector(`[data-page-content="${i}"]`).value
+      })).filter(p => p.title);
+      await saveDb(next, "تم حفظ الصفحات");
+    }
+
+    function addDiscountRow() {
+      db.discounts = db.discounts || [];
+      db.discounts.push({ code: "", percent: 0 });
+      renderManageForms();
+    }
+
+    async function saveDiscounts() {
+      const next = structuredClone(db);
+      const codes = [...document.querySelectorAll("[data-disc-code]")];
+      next.discounts = codes.map((el, i) => ({
+        code: el.value.trim().toUpperCase(),
+        percent: Number(document.querySelector(`[data-disc-pct="${i}"]`).value || 0)
+      })).filter(d => d.code);
+      await saveDb(next, "تم حفظ الخصومات");
+    }
+
+    async function saveSettings() {
+      const next = structuredClone(db);
+      next.settings = {
+        ...(next.settings || {}),
+        storeName: document.getElementById("setStoreName").value.trim(),
+        heroTitle: document.getElementById("setHeroTitle").value.trim(),
+        heroButtonText: document.getElementById("setHeroBtn").value.trim(),
+        barColor: document.getElementById("setBarColor").value.trim(),
+        heroBgColor: document.getElementById("setHeroBg").value.trim(),
+        heroBgImage: document.getElementById("setHeroImg").value.trim()
+      };
+      await saveDb(next, "تم حفظ إعدادات الواجهة");
+    }
+
+    async function changeAdminPin() {
+      const newPin = document.getElementById("newPinInput").value.trim();
+      if (newPin.length < 4) return;
+      const res = await fetch("/api/admin/pin", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ newPin })
+      });
+      const fb = document.getElementById("manageFeedback");
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        fb.innerHTML = `<span class="err">${esc(d.error || "تعذر تغيير الرمز")}</span>`;
+        return;
+      }
+      document.getElementById("newPinInput").value = "";
+      fb.innerHTML = '<span class="ok">تم تحديث رمز PIN بنجاح</span>';
+    }
+
+    if (adminToken) {
+      showDashboard();
+      loadAdminDb();
+    }
+    setInterval(() => { if (adminToken) loadAdminDb(); }, 10000);
   </script>
 </body>
 </html>
-  
-     
-    
-   
-       
-
-       
-   
-    
-
-       
-
-
-
-     
-  
-
-   
-
-  
-
-
- 
