@@ -9,17 +9,9 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header {
-      background: var(--bar);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      background: var(--bar); color: #fff; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
     }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tabs button { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; }
@@ -31,7 +23,7 @@
     .btn-dark { background: #111827; color: #fff; border: 0; padding: 8px 12px; }
     .btn-ghost { background: #fff; color: var(--text); border: 1px solid #d1d5db; padding: 8px 12px; }
     .btn-danger { background: #dc2626; color: #fff; border: 0; padding: 7px 11px; }
-    main { max-width: 1240px; margin: 20px auto; padding: 0 16px 80px; }
+    main { max-width: 1260px; margin: 20px auto; padding: 0 16px 80px; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
@@ -45,22 +37,29 @@
     .ok { color: #6ee7b7; }
     .err { color: #fca5a5; }
     .login-wrap { max-width: 400px; margin: 80px auto; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+
+    /* الباني البصري */
     .builder-stage { position: relative; background: #fff; border: 2px dashed #9ca3af; border-radius: 12px; padding: 16px; min-height: 460px; overflow: hidden; }
     .b-header { background: var(--bar); color: #fff; padding: 12px 18px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .b-hero { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 24px 18px; text-align: center; margin-bottom: 14px; }
     .editable { position: relative; cursor: grab; user-select: none; outline: 1px dashed rgba(17,24,39,.25); }
+    .editable:active { cursor: grabbing; }
     .editable.selected { outline: 2px solid #2563eb; z-index: 15; }
-    .b-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+    .b-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
     .b-prod { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fff; }
     .b-prod img { width: 100%; height: 96px; object-fit: cover; border-radius: 6px; }
-    .chat-layout { display: grid; grid-template-columns: 270px 1fr; gap: 14px; }
-    .chat-list { border: 1px solid var(--border); border-radius: 10px; background: #fff; max-height: 440px; overflow-y: auto; }
-    .chat-item { padding: 11px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+
+    /* الدردشة */
+    .chat-layout { display: grid; grid-template-columns: 300px 1fr; gap: 14px; }
+    .chat-list { border: 1px solid var(--border); border-radius: 10px; background: #fff; max-height: 460px; overflow-y: auto; }
+    .chat-item { padding: 11px 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
     .chat-item.active { background: #fee2e2; color: #991b1b; }
-    .msgs { height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .msg { padding: 8px 12px; border-radius: 10px; max-width: 80%; white-space: pre-wrap; }
-    .msg.admin { background: #fee2e2; align-self: flex-start; }
-    .msg.customer { background: #e5e7eb; align-self: flex-end; }
+    .chat-meta { font-size: 12px; color: #4b5563; }
+    .msgs { height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 8px 12px; border-radius: 10px; max-width: 82%; white-space: pre-wrap; }
+    .msg.admin { background: #fee2e2; align-self: flex-start; color: #7f1d1d; }
+    .msg.customer { background: #e5e7eb; align-self: flex-end; color: #111827; }
+    @media (max-width: 820px) { .chat-layout { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -76,11 +75,11 @@
     <header>
       <div class="tabs">
         <button class="active" data-tab="builder" onclick="switchTab('builder')">الباني البصري</button>
-        <button data-tab="products" onclick="switchTab('products')">المنتجات</button>
+        <button data-tab="products" onclick="switchTab('products')">المنتجات والأسعار</button>
         <button data-tab="pages" onclick="switchTab('pages')">الصفحات</button>
         <button data-tab="orders" onclick="switchTab('orders')">الطلبات</button>
         <button data-tab="chats" onclick="switchTab('chats')">دردشات الزبائن</button>
-        <button data-tab="settings" onclick="switchTab('settings')">الإعدادات والأمان</button>
+        <button data-tab="settings" onclick="switchTab('settings')">النصوص والأمان</button>
       </div>
       <div class="actions">
         <span id="statusMsg" class="status">جاهز</span>
@@ -94,9 +93,10 @@
         <div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
           <div>
             <strong>العنصر المحدد:</strong> <span id="selectedKeyLabel">لا شيء</span>
+            <span style="color:#6b7280;font-size:13px;margin-right:8px;">(اسحب العنصر لتحريكه، أو عدّل نصه مباشرة)</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="selectedTextInput" style="width:220px;margin:0;" placeholder="تعديل نص العنصر..." oninput="applySelectedText(this.value)" />
+            <input id="selectedTextInput" style="width:240px;margin:0;" placeholder="تعديل نص العنصر..." oninput="applySelectedText(this.value)" />
             <button class="btn-ghost" onclick="resetSelectedPos()">تصفير موقع العنصر</button>
             <button class="btn-ghost" onclick="resetAllLayout()">تصفير الكل</button>
           </div>
@@ -107,8 +107,8 @@
             <span>الرئيسية | المنتجات | السلة | الدردشة</span>
           </div>
           <div class="b-hero editable" id="bHero" data-layout-key="heroBg">
-            <h1 id="bHeroTitle" class="editable" data-layout-key="heroTitle" style="margin:0 0 14px;">بطاقات شحن بلاستيشن وإكس بوكس فوراً</h1>
-            <button class="btn-primary editable" id="bHeroBtn" data-layout-key="heroBtn">تصفح البطاقات</button>
+            <h1 id="bHeroTitle" class="editable" data-layout-key="heroTitle" style="margin:0 0 14px;">اشتر أكثر بسعر أقل</h1>
+            <button class="btn-primary editable" id="bHeroBtn" data-layout-key="heroBtn">تسوق الآن</button>
           </div>
           <h3 class="editable" data-layout-key="productsHeading">المنتجات</h3>
           <div id="bProductsGrid" class="b-grid"></div>
@@ -117,16 +117,20 @@
 
       <section id="tab-products" class="panel">
         <div class="card">
-          <h3 style="margin-top:0;" id="prodFormTitle">إضافة / تعديل بطاقة</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;" id="prodFormTitle">إضافة / تعديل بطاقة</h3>
+            <button class="btn-ghost" onclick="seedDefaultCards()">استعادة البطاقات الافتراضية</button>
+          </div>
           <div class="grid2">
-            <div><label>اسم البطاقة</label><input id="pName" placeholder="مثال: بطاقة شحن بلاستيشن 50 دولار" /></div>
-            <div><label>المنصة</label>
+            <div><label>اسم البطاقة</label><input id="pName" placeholder="مثال: بطاقة شحن بلاستيشن 10 دولار" /></div>
+            <div>
+              <label>المنصة</label>
               <select id="pPlatform">
                 <option value="ps">بلاستيشن</option>
                 <option value="xbox">إكس بوكس</option>
               </select>
             </div>
-            <div><label>السعر (ر.ع)</label><input id="pPrice" type="number" step="0.001" /></div>
+            <div><label>السعر (ر.ع)</label><input id="pPrice" type="number" step="0.001" placeholder="3.500" /></div>
             <div><label>الكمية المتوفرة</label><input id="pStock" type="number" value="25" /></div>
             <div><label>رفع صورة (تُضغط تلقائياً)</label><input id="pFile" type="file" accept="image/*" onchange="handleProductImage(this)" /></div>
             <div><label>رابط صورة مباشر</label><input id="pImage" placeholder="https://..." /></div>
@@ -146,14 +150,14 @@
 
       <section id="tab-pages" class="panel">
         <div class="card">
-          <h3 style="margin-top:0;">إضافة صفحة جديدة</h3>
+          <h3 style="margin-top:0;">إضافة / تعديل صفحة</h3>
           <div class="grid2">
-            <div><label>عنوان الصفحة</label><input id="pgTitle" /></div>
+            <div><label>عنوان الصفحة</label><input id="pgTitle" placeholder="مثال: شراء الحسابات" /></div>
             <div><label>لون الخلفية</label><input id="pgBg" type="color" value="#ffffff" /></div>
           </div>
           <label>المحتوى</label>
-          <textarea id="pgContent" rows="4"></textarea>
-          <button class="btn-primary" onclick="addPage()">إضافة الصفحة</button>
+          <textarea id="pgContent" rows="4" placeholder="قيد الانشاء قريبا..."></textarea>
+          <button class="btn-primary" onclick="addPage()">حفظ الصفحة</button>
         </div>
         <div class="card" id="pagesList"></div>
       </section>
@@ -161,7 +165,7 @@
       <section id="tab-orders" class="panel">
         <div class="card" style="overflow-x:auto;">
           <table>
-            <thead><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+            <thead><tr><th>#</th><th>العميل</th><th>الهاتف</th><th>البريد</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
             <tbody id="ordersTable"></tbody>
           </table>
         </div>
@@ -171,6 +175,7 @@
         <div class="card chat-layout">
           <div class="chat-list" id="chatUsers"></div>
           <div>
+            <div id="activeChatHeader" style="font-weight:800;margin-bottom:8px;">اختر دردشة زبون للرد عليه</div>
             <div class="msgs" id="adminChatMsgs"></div>
             <div style="display:flex;gap:8px;">
               <input id="adminReplyInput" style="margin:0;" placeholder="اكتب رداً خاصاً لهذا الزبون..." onkeydown="if(event.key==='Enter')sendAdminReply()" />
@@ -183,8 +188,8 @@
       <section id="tab-settings" class="panel">
         <div class="card grid2">
           <div><label>اسم المتجر</label><input id="sStoreName" /></div>
-          <div><label>عنوان البنر</label><input id="sHeroTitle" /></div>
-          <div><label>نص زر البنر</label><input id="sHeroBtnText" /></div>
+          <div><label>عنوان بداية الصفحة</label><input id="sHeroTitle" /></div>
+          <div><label>نص الزر</label><input id="sHeroBtnText" /></div>
           <div><label>لون الشريط العلوي</label><input id="sBarColor" type="color" value="#d32f2f" /></div>
           <div><label>لون خلفية البنر</label><input id="sHeroBgColor" type="color" value="#ffffff" /></div>
           <div><label>لون نص البنر</label><input id="sHeroTextColor" type="color" value="#111827" /></div>
@@ -206,6 +211,19 @@
     const TOKEN_KEY = "shobox_admin_token";
     const SYNC_KEY = "shobox_admin_sync";
     const CHANNEL_NAME = "shobox_store_sync";
+
+    const DEFAULT_PRODUCTS = [
+      { id: "ps-10", name: "بطاقة شحن بلاستيشن 10 دولار", platform: "ps", price: 3.500, stock: 25, image: "" },
+      { id: "ps-15", name: "بطاقة شحن بلاستيشن 15 دولار", platform: "ps", price: 5.500, stock: 25, image: "" },
+      { id: "ps-20", name: "بطاقة شحن بلاستيشن 20 دولار", platform: "ps", price: 7.500, stock: 25, image: "" },
+      { id: "xb-15", name: "بطاقة شحن إكس بوكس 15 دولار", platform: "xbox", price: 5.900, stock: 25, image: "" },
+      { id: "xb-25", name: "بطاقة شحن إكس بوكس 25 دولار", platform: "xbox", price: 10.700, stock: 25, image: "" }
+    ];
+
+    const DEFAULT_PAGES = [
+      { id: "buy-accounts", title: "شراء الحسابات", content: "قيد الانشاء قريبا...", bgColor: "#ffffff", textColor: "#111827" },
+      { id: "gaming-gear", title: "أدوات الجيمينج", content: "قيد الانشاء قريبا...", bgColor: "#ffffff", textColor: "#111827" }
+    ];
 
     let token = sessionStorage.getItem(TOKEN_KEY) || "";
     let db = { settings: {}, layout: {}, products: [], pages: [], discounts: [], orders: [], chats: {} };
@@ -262,6 +280,7 @@
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("appScreen").style.display = "block";
       await loadDb();
+      startPolling();
     }
 
     function logout() {
@@ -276,34 +295,66 @@
       document.getElementById("tab-" + tab).classList.add("active");
     }
 
+    function mergeDefaultPages(serverPages) {
+      const list = Array.isArray(serverPages) ? serverPages : [];
+      const titles = new Set(list.map(p => String(p && p.title || "").trim()));
+      const missing = DEFAULT_PAGES.filter(dp => !titles.has(dp.title));
+      return [...missing, ...list];
+    }
+
     async function loadDb() {
       const res = await fetch("/api/admin/db?_=" + Date.now(), { headers: authHeaders(), cache: "no-store" });
       if (res.status === 401 || res.status === 403) { logout(); return; }
       if (!res.ok) { setStatus("خطأ تحميل (" + res.status + ")", true); return; }
       const raw = await res.json();
       const src = raw.db || raw.data || raw;
+      const products = Array.isArray(src.products) && src.products.length ? src.products : [...DEFAULT_PRODUCTS];
       db = {
-        settings: src.settings || {},
+        settings: {
+          storeName: "شوبوكس",
+          heroTitle: "اشتر أكثر بسعر أقل",
+          heroButtonText: "تسوق الآن",
+          barColor: "#d32f2f",
+          heroBgColor: "#ffffff",
+          heroTextColor: "#111827",
+          ...(src.settings || {})
+        },
         layout: src.layout || {},
-        products: Array.isArray(src.products) ? src.products : [],
-        pages: Array.isArray(src.pages) ? src.pages : [],
+        products,
+        pages: mergeDefaultPages(src.pages),
         discounts: Array.isArray(src.discounts) ? src.discounts : [],
         orders: Array.isArray(src.orders) ? src.orders : [],
         chats: src.chats || {}
       };
       syncSettingsInputs();
       renderAll();
-      setStatus("تم التحميل");
+      setStatus("متصل ومحدّث");
     }
 
     async function saveAllDb(msg = "تم الحفظ") {
       pullSettingsFromInputs();
-      const res = await fetch("/api/admin/db", {
+      const payload = {
+        settings: db.settings,
+        layout: db.layout,
+        products: db.products,
+        pages: db.pages,
+        discounts: db.discounts
+      };
+      let res = await fetch("/api/admin/db", {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify(db)
       });
-      const data = await res.json().catch(() => ({}));
+      let data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        // محاولة احتياطية بإرسال المفاتيح الأساسية فقط
+        res = await fetch("/api/admin/db", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+        data = await res.json().catch(() => ({}));
+      }
       if (!res.ok || data.ok === false) {
         const err = data.error || ("فشل الحفظ (" + res.status + ")");
         setStatus(err, true);
@@ -319,8 +370,8 @@
     function syncSettingsInputs() {
       const s = db.settings || {};
       document.getElementById("sStoreName").value = s.storeName || "شوبوكس";
-      document.getElementById("sHeroTitle").value = s.heroTitle || "بطاقات شحن بلاستيشن وإكس بوكس فوراً";
-      document.getElementById("sHeroBtnText").value = s.heroButtonText || "تصفح البطاقات";
+      document.getElementById("sHeroTitle").value = s.heroTitle || "اشتر أكثر بسعر أقل";
+      document.getElementById("sHeroBtnText").value = s.heroButtonText || "تسوق الآن";
       document.getElementById("sBarColor").value = s.barColor || "#d32f2f";
       document.getElementById("sHeroBgColor").value = s.heroBgColor || "#ffffff";
       document.getElementById("sHeroTextColor").value = s.heroTextColor || "#111827";
@@ -331,8 +382,8 @@
       db.settings = {
         ...(db.settings || {}),
         storeName: document.getElementById("sStoreName").value.trim() || "شوبوكس",
-        heroTitle: document.getElementById("sHeroTitle").value.trim() || "بطاقات شحن بلاستيشن وإكس بوكس فوراً",
-        heroButtonText: document.getElementById("sHeroBtnText").value.trim() || "تصفح البطاقات",
+        heroTitle: document.getElementById("sHeroTitle").value.trim() || "اشتر أكثر بسعر أقل",
+        heroButtonText: document.getElementById("sHeroBtnText").value.trim() || "تسوق الآن",
         barColor: document.getElementById("sBarColor").value || "#d32f2f",
         heroBgColor: document.getElementById("sHeroBgColor").value || "#ffffff",
         heroTextColor: document.getElementById("sHeroTextColor").value || "#111827",
@@ -371,7 +422,7 @@
       if (!file) return;
       db.settings.heroBgImage = await compressImage(file, 1200, 0.7);
       renderBuilder();
-      await saveAllDb("تم حفظ الخلفية");
+      await saveAllDb("تم حفظ الخلفية ومزامنتها");
     }
 
     function renderAll() {
@@ -386,9 +437,9 @@
     function renderBuilder() {
       const s = db.settings || {};
       document.getElementById("bStoreName").textContent = s.storeName || "شوبوكس";
-      document.getElementById("bHeroTitle").textContent = s.heroTitle || "بطاقات شحن بلاستيشن وإكس بوكس فوراً";
+      document.getElementById("bHeroTitle").textContent = s.heroTitle || "اشتر أكثر بسعر أقل";
       const btn = document.getElementById("bHeroBtn");
-      btn.textContent = s.heroButtonText || "تصفح البطاقات";
+      btn.textContent = s.heroButtonText || "تسوق الآن";
       btn.style.display = s.hideHeroBtn ? "none" : "";
       const hero = document.getElementById("bHero");
       hero.style.backgroundColor = s.heroBgColor || "#f9fafb";
@@ -460,6 +511,11 @@
       applyBuilderLayout();
     }
 
+    async function seedDefaultCards() {
+      db.products = [...DEFAULT_PRODUCTS];
+      await saveAllDb("تمت استعادة البطاقات الافتراضية ومزامنتها");
+    }
+
     function renderProducts() {
       document.getElementById("productsTable").innerHTML = (db.products || []).map((p, i) => `
         <tr>
@@ -489,7 +545,7 @@
       if (editingProdIdx >= 0) db.products[editingProdIdx] = item;
       else db.products.push(item);
       clearProductForm();
-      await saveAllDb("تم حفظ البطاقة");
+      await saveAllDb("تم حفظ البطاقة ومزامنتها");
     }
 
     function editProduct(i) {
@@ -517,32 +573,49 @@
 
     async function deleteProduct(i) {
       db.products.splice(i, 1);
-      await saveAllDb("تم حذف البطاقة");
+      await saveAllDb("تم حذف البطاقة ومزامنتها");
     }
 
     async function addPage() {
       const title = document.getElementById("pgTitle").value.trim();
-      const content = document.getElementById("pgContent").value.trim();
+      const content = document.getElementById("pgContent").value.trim() || "قيد الانشاء قريبا...";
       const bgColor = document.getElementById("pgBg").value || "#ffffff";
-      if (!title) return;
-      db.pages.push({ id: "pg_" + Date.now(), title, content, bgColor, textColor: "#111827" });
+      if (!title) return alert("أدخل عنوان الصفحة");
+      const existingIdx = (db.pages || []).findIndex(p => p.title === title);
+      const pageObj = { id: existingIdx >= 0 ? db.pages[existingIdx].id : ("pg_" + Date.now()), title, content, bgColor, textColor: "#111827" };
+      if (existingIdx >= 0) db.pages[existingIdx] = pageObj;
+      else db.pages.push(pageObj);
       document.getElementById("pgTitle").value = "";
       document.getElementById("pgContent").value = "";
-      await saveAllDb("تمت إضافة الصفحة");
+      await saveAllDb("تم حفظ الصفحة ومزامنتها");
+    }
+
+    function editPage(i) {
+      const p = db.pages[i];
+      if (!p) return;
+      document.getElementById("pgTitle").value = p.title || "";
+      document.getElementById("pgContent").value = p.content || "";
+      document.getElementById("pgBg").value = p.bgColor || "#ffffff";
     }
 
     function renderPages() {
       document.getElementById("pagesList").innerHTML = (db.pages || []).map((p, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
-          <strong>${esc(p.title)}</strong>
-          <button class="btn-danger" onclick="deletePage(${i})">حذف</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <strong>${esc(p.title)}</strong>
+            <div class="chat-meta">${esc(p.content || "")}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-ghost" onclick="editPage(${i})">تعديل</button>
+            <button class="btn-danger" onclick="deletePage(${i})">حذف</button>
+          </div>
         </div>
-      `).join("") || "لا توجد صفحات إضافية.";
+      `).join("") || "لا توجد صفحات.";
     }
 
     async function deletePage(i) {
       db.pages.splice(i, 1);
-      await saveAllDb("تم حذف الصفحة");
+      await saveAllDb("تم حذف الصفحة ومزامنتها");
     }
 
     function renderOrders() {
@@ -551,23 +624,58 @@
           <td>${esc(o.orderNum || i + 1)}</td>
           <td>${esc(o.name || "-")}</td>
           <td>${esc(o.phone || "-")}</td>
+          <td>${esc(o.email || "-")}</td>
           <td>${Number(o.total || 0).toFixed(3)} ر.ع</td>
           <td>${esc(o.status || "جديد")}</td>
         </tr>
-      `).join("") || `<tr><td colspan="5">لا توجد طلبات.</td></tr>`;
+      `).join("") || `<tr><td colspan="6">لا توجد طلبات.</td></tr>`;
+    }
+
+    function collectChatCustomers() {
+      const map = new Map();
+      Object.keys(db.chats || {}).forEach(id => {
+        const entry = db.chats[id] || {};
+        map.set(id, {
+          chatId: id,
+          name: entry.name || (entry.customer && entry.customer.name) || "",
+          phone: entry.phone || (entry.customer && entry.customer.phone) || "",
+          email: entry.email || (entry.customer && entry.customer.email) || "",
+          messages: Array.isArray(entry.messages) ? entry.messages : []
+        });
+      });
+      (db.orders || []).forEach(o => {
+        if (!o.chatId) return;
+        const cur = map.get(o.chatId) || { chatId: o.chatId, name: "", phone: "", email: "", messages: [] };
+        cur.name = cur.name || o.name || "";
+        cur.phone = cur.phone || o.phone || "";
+        cur.email = cur.email || o.email || "";
+        map.set(o.chatId, cur);
+      });
+      return Array.from(map.values());
     }
 
     function renderChats() {
-      const ids = Object.keys(db.chats || {});
-      if (!activeChatId && ids.length) activeChatId = ids[0];
-      document.getElementById("chatUsers").innerHTML = ids.map(id => {
-        const count = ((db.chats[id] || {}).messages || []).length;
-        return `<div class="chat-item ${id === activeChatId ? "active" : ""}" onclick="selectChat('${esc(id)}')">
-          <span>${esc(id)}</span><span>${count}</span>
-        </div>`;
-      }).join("") || `<div style="padding:12px;">لا توجد محادثات.</div>`;
+      const list = collectChatCustomers();
+      if (!activeChatId && list.length) activeChatId = list[0].chatId;
 
-      const msgs = ((db.chats || {})[activeChatId] || {}).messages || [];
+      document.getElementById("chatUsers").innerHTML = list.map(c => {
+        const label = c.name || c.phone || c.chatId;
+        const sub = [c.phone, c.email].filter(Boolean).join(" · ") || c.chatId;
+        return `
+          <div class="chat-item ${c.chatId === activeChatId ? "active" : ""}" onclick="selectChat('${esc(c.chatId)}')">
+            <span>${esc(label)} (${c.messages.length})</span>
+            <span class="chat-meta">${esc(sub)}</span>
+          </div>
+        `;
+      }).join("") || `<div style="padding:12px;">لا توجد محادثات بعد.</div>`;
+
+      const active = list.find(c => c.chatId === activeChatId);
+      const headerEl = document.getElementById("activeChatHeader");
+      headerEl.textContent = active
+        ? `دردشة: ${active.name || active.chatId} ${active.phone ? "| " + active.phone : ""} ${active.email ? "| " + active.email : ""}`
+        : "اختر دردشة زبون للرد عليه";
+
+      const msgs = active ? active.messages : [];
       const box = document.getElementById("adminChatMsgs");
       box.innerHTML = msgs.map(m =>
         `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`
@@ -589,11 +697,14 @@
         headers: authHeaders(),
         body: JSON.stringify({ chatId: activeChatId, text })
       });
-      if (res.ok) {
-        inp.value = "";
-        notifyCustomers();
-        await loadDb();
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        return alert(errData.error || "تعذر إرسال الرد");
       }
+      inp.value = "";
+      notifyCustomers();
+      setStatus("تم إرسال الرد للزبون");
+      await loadDb();
     }
 
     async function changePin() {
@@ -610,28 +721,21 @@
       }
     }
 
+    function startPolling() {
+      setInterval(() => {
+        if (token && document.getElementById("tab-chats").classList.contains("active")) {
+          loadDb().catch(() => {});
+        }
+      }, 3500);
+    }
+
     if (token) {
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("appScreen").style.display = "block";
       loadDb();
-      setInterval(() => {
-        if (document.getElementById("tab-chats").classList.contains("active")) loadDb();
-      }, 4000);
+      startPolling();
     }
   </script>
 </body>
 </html>
-
-
       
-
-   
-  
-
-
-
-
-   
-
-
- 
