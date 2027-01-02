@@ -5,215 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شوبوكس — بطاقات الألعاب</title>
   <style>
-    :root {
-      --bar: #d32f2f;
-      --hero-bg: #ffffff;
-      --hero-text: #111827;
-      --border: #e5e7eb;
-    }
+    :root { --bar: #d32f2f; --hero-bg: #ffffff; --hero-text: #111827; --border: #e5e7eb; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111827; }
     header {
-      background: var(--bar);
-      color: #fff;
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      background: var(--bar); color: #fff; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      position: sticky; top: 0; z-index: 20;
     }
     .brand { font-size: 20px; font-weight: 800; }
     .nav { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
-    .nav button {
-      background: transparent;
-      color: #fff;
-      border: 0;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .nav button { background: transparent; color: #fff; border: 0; font-size: 15px; font-weight: 700; cursor: pointer; }
     .nav button.active { text-decoration: underline; text-underline-offset: 6px; }
     .sync-badge { font-size: 12px; opacity: .88; }
     .hero {
-      display: none;
-      min-height: calc(100vh - 58px);
-      background: var(--hero-bg);
-      color: var(--hero-text);
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      text-align: center;
-      padding: 36px 20px;
-      background-size: cover;
-      background-position: center;
+      display: none; min-height: calc(100vh - 58px);
+      background: var(--hero-bg); color: var(--hero-text);
+      align-items: center; justify-content: center; flex-direction: column; text-align: center;
+      padding: 36px 20px; background-size: cover; background-position: center;
     }
     .hero.active { display: flex; }
     .hero h1 { margin: 0 0 14px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; }
     .hero p { margin: 0 0 22px; color: #4b5563; max-width: 560px; font-size: 16px; }
-    .hero .cta {
-      background: var(--bar);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 26px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .hero .cta { background: var(--bar); color: #fff; border: 0; border-radius: 10px; padding: 12px 26px; font-size: 15px; font-weight: 800; cursor: pointer; }
     main { max-width: 1140px; margin: 0 auto; padding: 28px 20px 80px; }
     .view { display: none; }
     .view.active { display: block; }
     .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filters button {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #111827;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .filters button { border: 1px solid var(--border); background: #fff; color: #111827; border-radius: 999px; padding: 7px 14px; font-weight: 700; cursor: pointer; }
     .filters button.active { background: var(--bar); color: #fff; border-color: var(--bar); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
     .prod {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, .04);
     }
-    .prod-img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 10px;
-      background: #f3f4f6;
-      display: block;
-    }
+    .prod-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; background: #f3f4f6; display: block; }
     .prod-platform { font-size: 12px; font-weight: 800; color: #4b5563; }
     .prod-title { font-size: 16px; font-weight: 800; line-height: 1.4; }
     .prod-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .price { font-weight: 900; color: var(--bar); font-size: 17px; }
-    .stock {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: #ecfdf5;
-      color: #047857;
-    }
+    .stock { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #ecfdf5; color: #047857; }
     .stock.out { background: #fef2f2; color: #b91c1c; }
     .box { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: #fff; }
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      margin-bottom: 10px;
-      font-family: inherit;
-    }
-    button.primary {
-      background: var(--bar);
-      color: #fff;
-      border: 0;
-      border-radius: 9px;
-      padding: 11px 18px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    button.ghost {
-      background: #fff;
-      color: #111827;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      padding: 10px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.dark {
-      background: #111827;
-      color: #fff;
-      border: 0;
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-weight: 800;
-      cursor: pointer;
-      width: 100%;
-    }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 9px; margin-bottom: 10px; font-family: inherit; }
+    button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 9px; padding: 11px 18px; font-weight: 800; cursor: pointer; }
+    button.ghost { background: #fff; color: #111827; border: 1px solid #d1d5db; border-radius: 9px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+    button.dark { background: #111827; color: #fff; border: 0; border-radius: 9px; padding: 10px 12px; font-weight: 800; cursor: pointer; width: 100%; }
     button.dark:disabled { opacity: .45; cursor: not-allowed; }
-    .msg-box {
-      height: 340px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #fafafa;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .msg-box { height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .msg { padding: 9px 13px; border-radius: 12px; max-width: 82%; white-space: pre-wrap; }
     .msg.admin { background: #fee2e2; color: #7f1d1d; align-self: flex-start; }
     .msg.customer { background: #e5e7eb; color: #111827; align-self: flex-end; }
     .profile-banner { max-width: 1140px; margin: 16px auto 0; padding: 0 20px; }
-    .profile-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      background: #fef2f2;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .profile-summary {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 18px;
-      background: #f9fafb;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 14px;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
+    .profile-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; background: #fef2f2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .profile-summary { border: 1px solid var(--border); border-radius: 12px; padding: 12px 18px; background: #f9fafb; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      background: #fff;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, .2);
-    }
+    .modal-card { width: 100%; max-width: 440px; background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 20px 45px rgba(0, 0, 0, .2); }
     .err-text { color: #b91c1c; font-weight: 700; font-size: 13px; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <header data-layout-key="header">
-    <div class="brand" id="storeTitle" data-layout-key="storeName">شوبوكس</div>
+  <header>
+    <div class="brand" id="storeTitle">شوبوكس</div>
     <nav class="nav">
       <button class="active" data-view="home" onclick="switchView('home')">الرئيسية</button>
       <button data-view="products" onclick="switchView('products')">المنتجات</button>
@@ -227,16 +84,16 @@
 
   <div class="profile-banner" id="profileBar"></div>
 
-  <section class="hero active" id="view-home" data-layout-key="heroBg">
-    <h1 id="heroTitle" data-layout-key="heroTitle">اشتر أكثر بسعر أقل</h1>
+  <section class="hero active" id="view-home">
+    <h1 id="heroTitle">اشتر أكثر بسعر أقل</h1>
     <p id="heroSubtitle">بطاقات شحن بلاستيشن وإكس بوكس فوراً بالريال العماني مع دردشة خاصة وربط لحسابك.</p>
-    <button class="cta" id="heroBtn" data-layout-key="heroBtn" onclick="switchView('products')">تسوق الآن</button>
+    <button class="cta" id="heroBtn" onclick="switchView('products')">تسوق الآن</button>
   </section>
 
   <main>
     <section id="view-products" class="view">
       <div class="section-head">
-        <h2 id="productsHeading" data-layout-key="productsHeading" style="margin:0;">المنتجات</h2>
+        <h2 style="margin:0;">المنتجات</h2>
         <div class="filters">
           <button class="active" data-filter="all" onclick="setFilter('all')">الكل</button>
           <button data-filter="ps" onclick="setFilter('ps')">بلاستيشن</button>
@@ -247,9 +104,9 @@
     </section>
 
     <section id="view-page" class="view">
-      <div class="box" id="customPageBox" data-layout-key="pageBox">
-        <h2 id="pageTitle" data-layout-key="pageTitle"></h2>
-        <div id="pageContent" data-layout-key="pageContent" style="white-space:pre-wrap;"></div>
+      <div class="box" id="customPageBox">
+        <h2 id="pageTitle"></h2>
+        <div id="pageContent" style="white-space:pre-wrap;"></div>
       </div>
     </section>
 
@@ -300,6 +157,7 @@
     const CHAT_KEY = "shobox_chat_id";
     const PROFILE_KEY = "shobox_customer_profile";
     const REGISTRY_KEY = "shobox_registered_contacts";
+    const SNAPSHOT_KEY = "shobox_store_snapshot";
     const SYNC_KEY = "shobox_admin_sync";
     const CHANNEL_NAME = "shobox_store_sync";
 
@@ -320,17 +178,16 @@
     localStorage.setItem(CHAT_KEY, chatId);
 
     let profile = loadProfile();
-    let store = { settings: {}, layout: {}, products: [...DEFAULT_PRODUCTS], pages: [...DEFAULT_PAGES], chats: {} };
+    let store = { settings: {}, products: [...DEFAULT_PRODUCTS], pages: [...DEFAULT_PAGES], chats: {} };
     let cart = JSON.parse(localStorage.getItem("shobox_cart") || "[]");
     let currentView = "home";
     let activePageIdx = 0;
     let activeFilter = "all";
-    let lastSig = "";
+    let lastUpdatedAt = 0;
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
-
     const normPhone = (p) => String(p || "").replace(/\D+/g, "");
     const normEmail = (e) => String(e || "").trim().toLowerCase();
 
@@ -343,48 +200,23 @@
     }
 
     function loadRegistry() {
-      try {
-        const r = JSON.parse(localStorage.getItem(REGISTRY_KEY) || "{}");
-        return r && typeof r === "object" ? r : {};
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveRegistry(reg) {
-      localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg));
+      try { return JSON.parse(localStorage.getItem(REGISTRY_KEY) || "{}"); } catch (_) { return {}; }
     }
 
     function claimContactOrError(name, phone, email) {
       const cleanName = String(name || "").trim();
       const ph = normPhone(phone);
       const em = normEmail(email);
-      if (!cleanName || ph.length < 7 || !em.includes("@")) {
-        return "يرجى إدخال الاسم ورقم هاتف صحيح والبريد الإلكتروني.";
-      }
+      if (!cleanName || ph.length < 7 || !em.includes("@")) return "يرجى إدخال الاسم ورقم هاتف صحيح والبريد الإلكتروني.";
       const ownerId = profile.ownerId || chatId;
       const reg = loadRegistry();
-
-      const phoneOwner = reg["phone:" + ph];
-      if (phoneOwner && phoneOwner !== ownerId) {
-        return "رقم الهاتف هذا مسجّل مسبقاً لزبون آخر ولا يمكن استخدامه.";
-      }
-      const emailOwner = reg["email:" + em];
-      if (emailOwner && emailOwner !== ownerId) {
-        return "البريد الإلكتروني هذا مسجّل مسبقاً لزبون آخر ولا يمكن استخدامه.";
-      }
-
-      if (profile.phone && normPhone(profile.phone) !== ph && reg["phone:" + normPhone(profile.phone)] === ownerId) {
-        delete reg["phone:" + normPhone(profile.phone)];
-      }
-      if (profile.email && normEmail(profile.email) !== em && reg["email:" + normEmail(profile.email)] === ownerId) {
-        delete reg["email:" + normEmail(profile.email)];
-      }
-
+      if (reg["phone:" + ph] && reg["phone:" + ph] !== ownerId) return "رقم الهاتف هذا مسجّل مسبقاً لزبون آخر.";
+      if (reg["email:" + em] && reg["email:" + em] !== ownerId) return "البريد الإلكتروني هذا مسجّل مسبقاً لزبون آخر.";
+      if (profile.phone && reg["phone:" + normPhone(profile.phone)] === ownerId) delete reg["phone:" + normPhone(profile.phone)];
+      if (profile.email && reg["email:" + normEmail(profile.email)] === ownerId) delete reg["email:" + normEmail(profile.email)];
       reg["phone:" + ph] = ownerId;
       reg["email:" + em] = ownerId;
-      saveRegistry(reg);
-
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg));
       profile = { name: cleanName, phone: ph, email: em, ownerId };
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       return "";
@@ -396,28 +228,10 @@
 
     function renderProfileBar() {
       const bar = document.getElementById("profileBar");
-      if (!hasCompleteProfile()) {
-        bar.innerHTML = `
-          <div class="profile-card">
-            <div><strong>أهلاً بك!</strong> سجّل اسمك ورقم هاتفك وبريدك مرة واحدة لربط حسابك ومنع تكرار الرقم.</div>
-            <button class="primary" onclick="openProfileModal()">إدخال بياناتي</button>
-          </div>
-        `;
-      } else {
-        bar.innerHTML = `
-          <div class="profile-summary">
-            <div><strong>${esc(profile.name)}</strong> · ${esc(profile.phone)} · ${esc(profile.email)}</div>
-            <button class="ghost" onclick="openProfileModal()">تعديل البيانات</button>
-          </div>
-        `;
-      }
-      fillCheckoutInputs();
-    }
-
-    function fillCheckoutInputs() {
-      const n = document.getElementById("custName");
-      const ph = document.getElementById("custPhone");
-      const em = document.getElementById("custEmail");
+      bar.innerHTML = !hasCompleteProfile()
+        ? `<div class="profile-card"><div><strong>أهلاً بك!</strong> سجّل اسمك ورقم هاتفك وبريدك مرة واحدة لربط حسابك.</div><button class="primary" onclick="openProfileModal()">إدخال بياناتي</button></div>`
+        : `<div class="profile-summary"><div><strong>${esc(profile.name)}</strong> · ${esc(profile.phone)} · ${esc(profile.email)}</div><button class="ghost" onclick="openProfileModal()">تعديل البيانات</button></div>`;
+      const n = document.getElementById("custName"), ph = document.getElementById("custPhone"), em = document.getElementById("custEmail");
       if (n && !n.value && profile.name) n.value = profile.name;
       if (ph && !ph.value && profile.phone) ph.value = profile.phone;
       if (em && !em.value && profile.email) em.value = profile.email;
@@ -431,38 +245,23 @@
       document.getElementById("profileModal").classList.add("open");
     }
 
-    function closeProfileModal() {
-      document.getElementById("profileModal").classList.remove("open");
-    }
+    function closeProfileModal() { document.getElementById("profileModal").classList.remove("open"); }
 
     function saveProfile() {
-      const err = claimContactOrError(
-        document.getElementById("pfName").value,
-        document.getElementById("pfPhone").value,
-        document.getElementById("pfEmail").value
-      );
-      if (err) {
-        document.getElementById("pfMsg").textContent = err;
-        return;
-      }
-      document.getElementById("custName").value = profile.name;
-      document.getElementById("custPhone").value = profile.phone;
-      document.getElementById("custEmail").value = profile.email;
+      const err = claimContactOrError(document.getElementById("pfName").value, document.getElementById("pfPhone").value, document.getElementById("pfEmail").value);
+      if (err) { document.getElementById("pfMsg").textContent = err; return; }
       renderProfileBar();
       closeProfileModal();
     }
 
     function safeImgUrl(url) {
       const u = String(url || "").trim();
-      if (!u) return "";
-      if (/^https?:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) return u;
-      return "";
+      return (/^https?:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) ? u : "";
     }
 
     function detectPlatform(p) {
       const raw = String(p.platform || "").toLowerCase();
-      if (raw.includes("xb") || /إكس|اكس|xbox/i.test(p.name || "")) return "xbox";
-      return "ps";
+      return (raw.includes("xb") || /إكس|اكس|xbox/i.test(p.name || "")) ? "xbox" : "ps";
     }
 
     function setFilter(f) {
@@ -471,83 +270,57 @@
       renderProducts();
     }
 
-    function applyLayout(layout) {
-      const map = layout || {};
-      document.querySelectorAll("[data-layout-key]").forEach(el => {
-        const pos = map[el.dataset.layoutKey];
-        el.style.transform = pos ? `translate(${Number(pos.x || 0)}px, ${Number(pos.y || 0)}px)` : "";
-      });
-    }
-
     function switchView(v, idx = 0) {
-      currentView = v;
-      activePageIdx = idx;
+      currentView = v; activePageIdx = idx;
       const isHome = v === "home";
       document.getElementById("view-home").classList.toggle("active", isHome);
       document.querySelectorAll("main .view").forEach(el => el.classList.remove("active"));
       if (!isHome) document.getElementById("view-" + v).classList.add("active");
       document.querySelectorAll("header .nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
       if (v === "page") renderPage();
-      if (v === "cart") { renderCart(); fillCheckoutInputs(); }
+      if (v === "cart") renderCart();
       if (v === "chat") renderChat();
-      applyLayout(store.layout);
     }
 
     function mergePages(serverPages) {
       const list = Array.isArray(serverPages) ? serverPages : [];
       const titles = new Set(list.map(p => String(p && p.title || "").trim()));
-      const extraDefaults = DEFAULT_PAGES.filter(dp => !titles.has(dp.title));
-      return [...extraDefaults, ...list];
+      return [...DEFAULT_PAGES.filter(dp => !titles.has(dp.title)), ...list];
     }
 
-    function normalizeStore(raw) {
-      const src = (raw && (raw.db || raw.data || raw.store)) || raw || {};
+    function applySnapshot(raw) {
+      if (!raw) return;
+      const src = raw.db || raw.data || raw.store || raw;
       const serverProducts = Array.isArray(src.products) ? src.products : [];
-      return {
+      store = {
         settings: src.settings || raw.settings || {},
-        layout: src.layout || raw.layout || {},
         products: serverProducts.length ? serverProducts : [...DEFAULT_PRODUCTS],
         pages: mergePages(src.pages),
-        chats: src.chats || raw.chats || {}
+        chats: { ...(store.chats || {}), ...(src.chats || raw.chats || {}) }
       };
+      renderAll();
+      document.getElementById("syncBadge").textContent = "محدّث";
     }
 
-    function syncCart() {
-      const byId = new Map((store.products || []).map((p, i) => [String(p.id ?? i), p]));
-      let changed = false;
-      cart = cart.map(item => {
-        const prod = byId.get(String(item.id));
-        if (!prod) { changed = true; return null; }
-        const stock = Number(prod.stock ?? 999);
-        const qty = stock <= 0 ? 0 : Math.min(item.qty, stock);
-        if (qty <= 0) { changed = true; return null; }
-        const name = prod.name || prod.title || "بطاقة شحن";
-        const price = Number(prod.price || 0);
-        if (name !== item.name || price !== item.price || qty !== item.qty) changed = true;
-        return { ...item, name, price, qty };
-      }).filter(Boolean);
-      if (changed) localStorage.setItem("shobox_cart", JSON.stringify(cart));
+    function readLocalSnapshot() {
+      try {
+        const snap = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "null");
+        if (snap && Number(snap.updatedAt || 0) >= lastUpdatedAt) {
+          lastUpdatedAt = Number(snap.updatedAt || Date.now());
+          applySnapshot(snap);
+        }
+      } catch (_) {}
     }
 
-    async function loadStore(force = false) {
+    async function loadStore() {
+      readLocalSnapshot();
       try {
         const res = await fetch(`/api/store?chatId=${encodeURIComponent(chatId)}&_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const raw = await res.json();
-        const nextStore = normalizeStore(raw);
-        const sig = JSON.stringify({
-          s: nextStore.settings,
-          l: nextStore.layout,
-          p: nextStore.products,
-          g: nextStore.pages,
-          c: (nextStore.chats && nextStore.chats[chatId]) || null
-        });
-        if (!force && sig === lastSig) return;
-        lastSig = sig;
-        store = nextStore;
-        syncCart();
-        renderAll();
-        document.getElementById("syncBadge").textContent = "محدّث";
+        const snapTime = Number((JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "{}")).updatedAt || 0);
+        if (snapTime > Date.now() - 4000) return;
+        applySnapshot(raw);
       } catch (_) {}
     }
 
@@ -568,35 +341,24 @@
       document.getElementById("dynamicNav").innerHTML = (store.pages || []).map((p, i) =>
         `<button onclick="switchView('page',${i})">${esc(p.title)}</button>`
       ).join("");
-
       renderProducts();
       document.getElementById("cartCount").textContent = cart.reduce((a, b) => a + b.qty, 0);
       if (currentView === "page") renderPage();
       if (currentView === "cart") renderCart();
       if (currentView === "chat") renderChat();
-      applyLayout(store.layout);
     }
 
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
-      const list = (store.products || []).map((p, idx) => ({ p, idx })).filter(({ p }) => {
-        if (activeFilter === "all") return true;
-        return detectPlatform(p) === activeFilter;
-      });
-      if (!list.length) {
-        grid.innerHTML = `<div class="box" style="grid-column:1/-1;">لا توجد بطاقات في هذا القسم.</div>`;
-        return;
-      }
+      const list = (store.products || []).map((p, idx) => ({ p, idx })).filter(({ p }) => activeFilter === "all" || detectPlatform(p) === activeFilter);
       grid.innerHTML = list.map(({ p, idx }) => {
         const plat = detectPlatform(p);
         const img = safeImgUrl(p.image || p.img || p.photo || "");
         const stock = Number(p.stock ?? 10);
         const name = p.name || p.title || "بطاقة شحن";
         return `
-          <div class="prod" data-layout-key="prod_${p.id ?? idx}">
-            ${img
-              ? `<img class="prod-img" src="${esc(img)}" alt="${esc(name)}" />`
-              : `<div class="prod-img" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#374151;">${plat === "xbox" ? "XBOX GIFT CARD" : "PSN CARD"}</div>`}
+          <div class="prod">
+            ${img ? `<img class="prod-img" src="${esc(img)}" alt="${esc(name)}" />` : `<div class="prod-img" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#374151;">${plat === "xbox" ? "XBOX GIFT CARD" : "PSN CARD"}</div>`}
             <div class="prod-platform">${plat === "xbox" ? "إكس بوكس" : "بلاستيشن"}</div>
             <div class="prod-title">${esc(name)}</div>
             <div class="prod-meta">
@@ -606,99 +368,52 @@
             <button class="dark" ${stock <= 0 ? "disabled" : ""} onclick="addToCart(${idx})">أضف إلى السلة</button>
           </div>
         `;
-      }).join("");
+      }).join("") || `<div class="box" style="grid-column:1/-1;">لا توجد بطاقات.</div>`;
     }
 
     function renderPage() {
-      const pages = store.pages || [];
-      if (!pages.length) {
-        document.getElementById("pageTitle").textContent = "";
-        document.getElementById("pageContent").textContent = "لا توجد صفحة متاحة.";
-        return;
-      }
-      if (activePageIdx >= pages.length) activePageIdx = 0;
-      const p = pages[activePageIdx];
-      document.getElementById("pageTitle").textContent = p.title || "";
-      document.getElementById("pageContent").textContent = p.content || "";
+      const p = (store.pages || [])[activePageIdx] || (store.pages || [])[0];
+      document.getElementById("pageTitle").textContent = p ? p.title : "";
+      document.getElementById("pageContent").textContent = p ? p.content : "";
       const box = document.getElementById("customPageBox");
-      box.style.backgroundColor = p.bgColor || "#ffffff";
-      box.style.color = p.textColor || "#111827";
+      if (p) { box.style.backgroundColor = p.bgColor || "#ffffff"; box.style.color = p.textColor || "#111827"; }
     }
 
     function addToCart(idx) {
       const p = store.products[idx];
       if (!p) return;
       const id = String(p.id ?? idx);
-      const stock = Number(p.stock ?? 999);
-      if (stock <= 0) return;
       const found = cart.find(x => String(x.id) === id);
-      const nextQty = (found ? found.qty : 0) + 1;
-      if (nextQty > stock) return;
-      if (found) found.qty = nextQty;
-      else cart.push({ id, name: p.name || p.title || "بطاقة شحن", price: Number(p.price || 0), qty: 1 });
+      if (found) found.qty += 1;
+      else cart.push({ id, name: p.name || "بطاقة شحن", price: Number(p.price || 0), qty: 1 });
       localStorage.setItem("shobox_cart", JSON.stringify(cart));
       renderAll();
     }
 
     function renderCart() {
       const el = document.getElementById("cartItems");
-      if (!cart.length) {
-        el.innerHTML = "السلة فارغة.";
-        document.getElementById("cartTotal").textContent = "";
-        return;
-      }
-      el.innerHTML = cart.map(x =>
-        `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${esc(x.name)} × ${x.qty}</span><strong>${(x.price * x.qty).toFixed(3)} ر.ع</strong></div>`
-      ).join("");
-      document.getElementById("cartTotal").textContent =
-        "الإجمالي: " + cart.reduce((a, b) => a + b.price * b.qty, 0).toFixed(3) + " ر.ع";
+      if (!cart.length) { el.innerHTML = "السلة فارغة."; document.getElementById("cartTotal").textContent = ""; return; }
+      el.innerHTML = cart.map(x => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${esc(x.name)} × ${x.qty}</span><strong>${(x.price * x.qty).toFixed(3)} ر.ع</strong></div>`).join("");
+      document.getElementById("cartTotal").textContent = "الإجمالي: " + cart.reduce((a, b) => a + b.price * b.qty, 0).toFixed(3) + " ر.ع";
     }
 
     async function checkout() {
       if (!cart.length) return;
-      const msgEl = document.getElementById("orderMsg");
-      const err = claimContactOrError(
-        document.getElementById("custName").value,
-        document.getElementById("custPhone").value,
-        document.getElementById("custEmail").value
-      );
-      if (err) {
-        msgEl.textContent = err;
-        return;
-      }
+      const err = claimContactOrError(document.getElementById("custName").value, document.getElementById("custPhone").value, document.getElementById("custEmail").value);
+      if (err) { document.getElementById("orderMsg").textContent = err; return; }
       renderProfileBar();
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: profile.name,
-          phone: profile.phone,
-          email: profile.email,
-          customerKey: `${profile.phone}|${profile.email}`,
-          chatId,
-          items: cart,
-          total: cart.reduce((a, b) => a + b.price * b.qty, 0)
-        })
+        body: JSON.stringify({ name: profile.name, phone: profile.phone, email: profile.email, customerKey: `${profile.phone}|${profile.email}`, chatId, items: cart, total: cart.reduce((a, b) => a + b.price * b.qty, 0) })
       });
-      if (res.ok) {
-        cart = [];
-        localStorage.setItem("shobox_cart", "[]");
-        renderAll();
-        msgEl.style.color = "#047857";
-        msgEl.textContent = "تم إرسال طلبك بنجاح.";
-        loadStore(true);
-      } else {
-        msgEl.style.color = "#b91c1c";
-        msgEl.textContent = "تعذر إرسال الطلب.";
-      }
+      if (res.ok) { cart = []; localStorage.setItem("shobox_cart", "[]"); renderAll(); document.getElementById("orderMsg").style.color = "#047857"; document.getElementById("orderMsg").textContent = "تم إرسال طلبك بنجاح."; }
     }
 
     function renderChat() {
       const msgs = ((store.chats || {})[chatId] || {}).messages || [];
       const box = document.getElementById("chatBox");
-      box.innerHTML = msgs.map(m =>
-        `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`
-      ).join("");
+      box.innerHTML = msgs.map(m => `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
@@ -706,35 +421,27 @@
       const inp = document.getElementById("chatInput");
       const text = inp.value.trim();
       if (!text) return;
-      const res = await fetch("/api/chat/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId, text, customer: profile })
-      });
-      if (res.ok) {
-        inp.value = "";
-        await loadStore(true);
-      }
+      const entry = store.chats[chatId] || { messages: [] };
+      entry.messages = [...(entry.messages || []), { sender: "customer", text, ts: Date.now() }];
+      store.chats[chatId] = entry;
+      renderChat();
+      const res = await fetch("/api/chat/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId, text, customer: profile }) });
+      if (res.ok) { inp.value = ""; await loadStore(); }
     }
 
     if ("BroadcastChannel" in window) {
       const ch = new BroadcastChannel(CHANNEL_NAME);
-      ch.onmessage = () => loadStore(true);
+      ch.onmessage = (e) => {
+        if (e.data && typeof e.data === "object") { lastUpdatedAt = Number(e.data.updatedAt || Date.now()); applySnapshot(e.data); }
+        else readLocalSnapshot();
+      };
     }
-    window.addEventListener("storage", (e) => {
-      if (e.key === SYNC_KEY) loadStore(true);
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) loadStore(true);
-    });
+    window.addEventListener("storage", (e) => { if (e.key === SNAPSHOT_KEY || e.key === SYNC_KEY) readLocalSnapshot(); });
 
     renderProfileBar();
     if (!hasCompleteProfile()) openProfileModal();
-    loadStore(true);
-    setInterval(() => loadStore(false), 3000);
+    loadStore();
+    setInterval(loadStore, 2500);
   </script>
 </body>
 </html>
-     
-
-  
