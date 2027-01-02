@@ -314,34 +314,41 @@
         msgEl.textContent = "السلة فارغة.";
         return;
       }
-      const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
-      const email = document.getElementById("custEmail").value.trim();
-      if (!name || !phone) {
-        msgEl.className = "feedback err";
-        msgEl.textContent = "يرجى إدخال الاسم ورقم الهاتف.";
-        return;
-      }
+      const name = document.getElementById("custName").value.trim() || "زبون";
+      const phone = document.getElementById("custPhone").value.trim() || "-";
+      const email = document.getElementById("custEmail").value.trim() || "-";
+      const total = cart.reduce((a, b) => a + Number(b.price || 0) * Number(b.qty || 1), 0);
+      const itemsText = cart.map(x => `• ${x.name} × ${x.qty} (${(Number(x.price || 0) * Number(x.qty || 1)).toFixed(3)} ر.ع)`).join("\n");
+      const orderChatText = `طلب جديد:\nالاسم: ${name}\nالهاتف: ${phone}\nالبريد: ${email}\nالمنتجات:\n${itemsText}\nالإجمالي: ${total.toFixed(3)} ر.ع`;
 
       btn.disabled = true;
       try {
-        const total = cart.reduce((a, b) => a + Number(b.price || 0) * Number(b.qty || 1), 0);
-        const res = await fetch("/api/orders", {
+        // محاولة صامتة لحفظ الطلب في /api/orders إن كان متاحاً
+        fetch("/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, phone, email, chatId, items: cart, total })
+        }).catch(() => {});
+
+        // إرسال الطلب مباشرة إلى دردشة الزبون الخاصة
+        const res = await fetch("/api/chat/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chatId, text: orderChatText, name, phone, email })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data.ok === false) {
           msgEl.className = "feedback err";
-          msgEl.textContent = data.error || `تعذر إرسال الطلب (${res.status})`;
+          msgEl.textContent = data.error || `تعذر إرسال الطلب للدردشة (${res.status})`;
           return;
         }
+
         cart = [];
         localStorage.setItem("shobox_cart", "[]");
         renderAll();
         msgEl.className = "feedback ok";
-        msgEl.textContent = "تم إرسال طلبك بنجاح إلى الإدارة.";
+        msgEl.textContent = "تم إرسال طلبك إلى دردشتك الخاصة مع الإدارة.";
+        switchView("chat");
         await loadStore();
       } catch (_) {
         msgEl.className = "feedback err";
@@ -404,9 +411,7 @@
         }
       };
     }
-    window.addEventListener("storage", (e) => {
-      if (e.key === SNAPSHOT_KEY || e.key === SYNC_KEY) readLocalSnapshot();
-    });
+    window.addEventListener("storage", (e) => { if (e.key === SNAPSHOT_KEY || e.key === SYNC_KEY) readLocalSnapshot(); });
 
     loadStore();
     setInterval(loadStore, 2500);
