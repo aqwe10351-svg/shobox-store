@@ -49,23 +49,18 @@
     .stock { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #ecfdf5; color: #047857; }
     .stock.out { background: #fef2f2; color: #b91c1c; }
     .box { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: #fff; }
-    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
     input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 9px; margin-bottom: 10px; font-family: inherit; }
     button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 9px; padding: 11px 18px; font-weight: 800; cursor: pointer; }
-    button.ghost { background: #fff; color: #111827; border: 1px solid #d1d5db; border-radius: 9px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+    button.primary:disabled { opacity: .55; cursor: not-allowed; }
     button.dark { background: #111827; color: #fff; border: 0; border-radius: 9px; padding: 10px 12px; font-weight: 800; cursor: pointer; width: 100%; }
     button.dark:disabled { opacity: .45; cursor: not-allowed; }
     .msg-box { height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .msg { padding: 9px 13px; border-radius: 12px; max-width: 82%; white-space: pre-wrap; }
     .msg.admin { background: #fee2e2; color: #7f1d1d; align-self: flex-start; }
     .msg.customer { background: #e5e7eb; color: #111827; align-self: flex-end; }
-    .profile-banner { max-width: 1140px; margin: 16px auto 0; padding: 0 20px; }
-    .profile-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; background: #fef2f2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .profile-summary { border: 1px solid var(--border); border-radius: 12px; padding: 12px 18px; background: #f9fafb; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 440px; background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 20px 45px rgba(0, 0, 0, .2); }
-    .err-text { color: #b91c1c; font-weight: 700; font-size: 13px; margin-top: 6px; }
+    .feedback { font-weight: 700; font-size: 14px; margin-top: 10px; }
+    .feedback.ok { color: #047857; }
+    .feedback.err { color: #b91c1c; }
   </style>
 </head>
 <body>
@@ -77,16 +72,13 @@
       <span id="dynamicNav" style="display:contents;"></span>
       <button data-view="cart" onclick="switchView('cart')">السلة (<span id="cartCount">0</span>)</button>
       <button data-view="chat" onclick="switchView('chat')">الدردشة</button>
-      <button onclick="openProfileModal()">حسابي</button>
       <span class="sync-badge" id="syncBadge"></span>
     </nav>
   </header>
 
-  <div class="profile-banner" id="profileBar"></div>
-
   <section class="hero active" id="view-home">
     <h1 id="heroTitle">اشتر أكثر بسعر أقل</h1>
-    <p id="heroSubtitle">بطاقات شحن بلاستيشن وإكس بوكس فوراً بالريال العماني مع دردشة خاصة وربط لحسابك.</p>
+    <p id="heroSubtitle">بطاقات شحن بلاستيشن وإكس بوكس فوراً بالريال العماني مع دردشة خاصة.</p>
     <button class="cta" id="heroBtn" onclick="switchView('products')">تسوق الآن</button>
   </section>
 
@@ -117,9 +109,9 @@
         <div id="cartTotal" style="font-weight:800;margin:12px 0;"></div>
         <input id="custName" placeholder="الاسم الكامل" />
         <input id="custPhone" placeholder="رقم الهاتف" />
-        <input id="custEmail" type="email" placeholder="البريد الإلكتروني" />
-        <button class="primary" onclick="checkout()">إتمام الطلب</button>
-        <div id="orderMsg" class="err-text"></div>
+        <input id="custEmail" type="email" placeholder="البريد الإلكتروني (اختياري)" />
+        <button class="primary" id="checkoutBtn" onclick="checkout()">إتمام الطلب</button>
+        <div id="orderMsg" class="feedback"></div>
       </div>
     </section>
 
@@ -129,34 +121,15 @@
         <div id="chatBox" class="msg-box"></div>
         <div style="display:flex;gap:8px;">
           <input id="chatInput" style="margin:0;" placeholder="اكتب رسالتك أو استفسارك..." onkeydown="if(event.key==='Enter')sendMsg()" />
-          <button class="primary" onclick="sendMsg()">إرسال</button>
+          <button class="primary" id="sendChatBtn" onclick="sendMsg()">إرسال</button>
         </div>
+        <div id="chatMsg" class="feedback"></div>
       </div>
     </section>
   </main>
 
-  <div class="modal-backdrop" id="profileModal">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">حفظ بياناتك لمرة واحدة</h3>
-      <p style="color:#4b5563;font-size:14px;margin-top:0;">رقم الهاتف والبريد الإلكتروني يُربطان بحسابك ولا يُسمح بتكرارهما لزبون آخر.</p>
-      <label>الاسم الكامل</label>
-      <input id="pfName" placeholder="مثال: سالم العامري" />
-      <label>رقم الهاتف</label>
-      <input id="pfPhone" type="tel" placeholder="مثال: 9XXXXXXX" />
-      <label>البريد الإلكتروني</label>
-      <input id="pfEmail" type="email" placeholder="name@example.com" />
-      <div style="display:flex;gap:8px;margin-top:6px;">
-        <button class="primary" style="flex:1;" onclick="saveProfile()">حفظ البيانات</button>
-        <button class="ghost" onclick="closeProfileModal()">إغلاق</button>
-      </div>
-      <div id="pfMsg" class="err-text"></div>
-    </div>
-  </div>
-
   <script>
     const CHAT_KEY = "shobox_chat_id";
-    const PROFILE_KEY = "shobox_customer_profile";
-    const REGISTRY_KEY = "shobox_registered_contacts";
     const SNAPSHOT_KEY = "shobox_store_snapshot";
     const SYNC_KEY = "shobox_admin_sync";
     const CHANNEL_NAME = "shobox_store_sync";
@@ -177,7 +150,6 @@
     let chatId = localStorage.getItem(CHAT_KEY) || ("cust_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem(CHAT_KEY, chatId);
 
-    let profile = loadProfile();
     let store = { settings: {}, products: [...DEFAULT_PRODUCTS], pages: [...DEFAULT_PAGES], chats: {} };
     let cart = JSON.parse(localStorage.getItem("shobox_cart") || "[]");
     let currentView = "home";
@@ -188,71 +160,6 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
-    const normPhone = (p) => String(p || "").replace(/\D+/g, "");
-    const normEmail = (e) => String(e || "").trim().toLowerCase();
-
-    function loadProfile() {
-      try {
-        const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-        if (p && (p.name || p.phone || p.email)) return p;
-      } catch (_) {}
-      return { name: "", phone: "", email: "", ownerId: chatId };
-    }
-
-    function loadRegistry() {
-      try { return JSON.parse(localStorage.getItem(REGISTRY_KEY) || "{}"); } catch (_) { return {}; }
-    }
-
-    function claimContactOrError(name, phone, email) {
-      const cleanName = String(name || "").trim();
-      const ph = normPhone(phone);
-      const em = normEmail(email);
-      if (!cleanName || ph.length < 7 || !em.includes("@")) return "يرجى إدخال الاسم ورقم هاتف صحيح والبريد الإلكتروني.";
-      const ownerId = profile.ownerId || chatId;
-      const reg = loadRegistry();
-      if (reg["phone:" + ph] && reg["phone:" + ph] !== ownerId) return "رقم الهاتف هذا مسجّل مسبقاً لزبون آخر.";
-      if (reg["email:" + em] && reg["email:" + em] !== ownerId) return "البريد الإلكتروني هذا مسجّل مسبقاً لزبون آخر.";
-      if (profile.phone && reg["phone:" + normPhone(profile.phone)] === ownerId) delete reg["phone:" + normPhone(profile.phone)];
-      if (profile.email && reg["email:" + normEmail(profile.email)] === ownerId) delete reg["email:" + normEmail(profile.email)];
-      reg["phone:" + ph] = ownerId;
-      reg["email:" + em] = ownerId;
-      localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg));
-      profile = { name: cleanName, phone: ph, email: em, ownerId };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      return "";
-    }
-
-    function hasCompleteProfile() {
-      return Boolean(profile.name && normPhone(profile.phone).length >= 7 && normEmail(profile.email).includes("@"));
-    }
-
-    function renderProfileBar() {
-      const bar = document.getElementById("profileBar");
-      bar.innerHTML = !hasCompleteProfile()
-        ? `<div class="profile-card"><div><strong>أهلاً بك!</strong> سجّل اسمك ورقم هاتفك وبريدك مرة واحدة لربط حسابك.</div><button class="primary" onclick="openProfileModal()">إدخال بياناتي</button></div>`
-        : `<div class="profile-summary"><div><strong>${esc(profile.name)}</strong> · ${esc(profile.phone)} · ${esc(profile.email)}</div><button class="ghost" onclick="openProfileModal()">تعديل البيانات</button></div>`;
-      const n = document.getElementById("custName"), ph = document.getElementById("custPhone"), em = document.getElementById("custEmail");
-      if (n && !n.value && profile.name) n.value = profile.name;
-      if (ph && !ph.value && profile.phone) ph.value = profile.phone;
-      if (em && !em.value && profile.email) em.value = profile.email;
-    }
-
-    function openProfileModal() {
-      document.getElementById("pfName").value = profile.name || "";
-      document.getElementById("pfPhone").value = profile.phone || "";
-      document.getElementById("pfEmail").value = profile.email || "";
-      document.getElementById("pfMsg").textContent = "";
-      document.getElementById("profileModal").classList.add("open");
-    }
-
-    function closeProfileModal() { document.getElementById("profileModal").classList.remove("open"); }
-
-    function saveProfile() {
-      const err = claimContactOrError(document.getElementById("pfName").value, document.getElementById("pfPhone").value, document.getElementById("pfEmail").value);
-      if (err) { document.getElementById("pfMsg").textContent = err; return; }
-      renderProfileBar();
-      closeProfileModal();
-    }
 
     function safeImgUrl(url) {
       const u = String(url || "").trim();
@@ -288,15 +195,16 @@
       return [...DEFAULT_PAGES.filter(dp => !titles.has(dp.title)), ...list];
     }
 
-    function applySnapshot(raw) {
+    function applySnapshot(raw, mergeChats = false) {
       if (!raw) return;
       const src = raw.db || raw.data || raw.store || raw;
       const serverProducts = Array.isArray(src.products) ? src.products : [];
+      const nextChats = src.chats || raw.chats || {};
       store = {
         settings: src.settings || raw.settings || {},
         products: serverProducts.length ? serverProducts : [...DEFAULT_PRODUCTS],
         pages: mergePages(src.pages),
-        chats: { ...(store.chats || {}), ...(src.chats || raw.chats || {}) }
+        chats: mergeChats ? { ...(store.chats || {}), ...nextChats } : nextChats
       };
       renderAll();
       document.getElementById("syncBadge").textContent = "محدّث";
@@ -307,7 +215,7 @@
         const snap = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "null");
         if (snap && Number(snap.updatedAt || 0) >= lastUpdatedAt) {
           lastUpdatedAt = Number(snap.updatedAt || Date.now());
-          applySnapshot(snap);
+          applySnapshot(snap, true);
         }
       } catch (_) {}
     }
@@ -318,9 +226,7 @@
         const res = await fetch(`/api/store?chatId=${encodeURIComponent(chatId)}&_=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const raw = await res.json();
-        const snapTime = Number((JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "{}")).updatedAt || 0);
-        if (snapTime > Date.now() - 4000) return;
-        applySnapshot(raw);
+        applySnapshot(raw, false);
       } catch (_) {}
     }
 
@@ -398,16 +304,51 @@
     }
 
     async function checkout() {
-      if (!cart.length) return;
-      const err = claimContactOrError(document.getElementById("custName").value, document.getElementById("custPhone").value, document.getElementById("custEmail").value);
-      if (err) { document.getElementById("orderMsg").textContent = err; return; }
-      renderProfileBar();
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: profile.name, phone: profile.phone, email: profile.email, customerKey: `${profile.phone}|${profile.email}`, chatId, items: cart, total: cart.reduce((a, b) => a + b.price * b.qty, 0) })
-      });
-      if (res.ok) { cart = []; localStorage.setItem("shobox_cart", "[]"); renderAll(); document.getElementById("orderMsg").style.color = "#047857"; document.getElementById("orderMsg").textContent = "تم إرسال طلبك بنجاح."; }
+      const msgEl = document.getElementById("orderMsg");
+      const btn = document.getElementById("checkoutBtn");
+      msgEl.className = "feedback";
+      msgEl.textContent = "";
+
+      if (!cart.length) {
+        msgEl.className = "feedback err";
+        msgEl.textContent = "السلة فارغة.";
+        return;
+      }
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const email = document.getElementById("custEmail").value.trim();
+      if (!name || !phone) {
+        msgEl.className = "feedback err";
+        msgEl.textContent = "يرجى إدخال الاسم ورقم الهاتف.";
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const total = cart.reduce((a, b) => a + Number(b.price || 0) * Number(b.qty || 1), 0);
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, phone, email, chatId, items: cart, total })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          msgEl.className = "feedback err";
+          msgEl.textContent = data.error || `تعذر إرسال الطلب (${res.status})`;
+          return;
+        }
+        cart = [];
+        localStorage.setItem("shobox_cart", "[]");
+        renderAll();
+        msgEl.className = "feedback ok";
+        msgEl.textContent = "تم إرسال طلبك بنجاح إلى الإدارة.";
+        await loadStore();
+      } catch (_) {
+        msgEl.className = "feedback err";
+        msgEl.textContent = "تعذر الاتصال بالخادم.";
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function renderChat() {
@@ -419,27 +360,54 @@
 
     async function sendMsg() {
       const inp = document.getElementById("chatInput");
+      const msgEl = document.getElementById("chatMsg");
+      const btn = document.getElementById("sendChatBtn");
       const text = inp.value.trim();
+      msgEl.className = "feedback";
+      msgEl.textContent = "";
       if (!text) return;
-      const entry = store.chats[chatId] || { messages: [] };
-      entry.messages = [...(entry.messages || []), { sender: "customer", text, ts: Date.now() }];
-      store.chats[chatId] = entry;
-      renderChat();
-      const res = await fetch("/api/chat/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chatId, text, customer: profile }) });
-      if (res.ok) { inp.value = ""; await loadStore(); }
+
+      btn.disabled = true;
+      try {
+        const name = document.getElementById("custName")?.value.trim() || "";
+        const phone = document.getElementById("custPhone")?.value.trim() || "";
+        const email = document.getElementById("custEmail")?.value.trim() || "";
+        const res = await fetch("/api/chat/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chatId, text, name, phone, email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          msgEl.className = "feedback err";
+          msgEl.textContent = data.error || `تعذر إرسال الرسالة (${res.status})`;
+          return;
+        }
+        inp.value = "";
+        await loadStore();
+      } catch (_) {
+        msgEl.className = "feedback err";
+        msgEl.textContent = "تعذر الاتصال بالخادم.";
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     if ("BroadcastChannel" in window) {
       const ch = new BroadcastChannel(CHANNEL_NAME);
       ch.onmessage = (e) => {
-        if (e.data && typeof e.data === "object") { lastUpdatedAt = Number(e.data.updatedAt || Date.now()); applySnapshot(e.data); }
-        else readLocalSnapshot();
+        if (e.data && typeof e.data === "object") {
+          lastUpdatedAt = Number(e.data.updatedAt || Date.now());
+          applySnapshot(e.data, true);
+        } else {
+          readLocalSnapshot();
+        }
       };
     }
-    window.addEventListener("storage", (e) => { if (e.key === SNAPSHOT_KEY || e.key === SYNC_KEY) readLocalSnapshot(); });
+    window.addEventListener("storage", (e) => {
+      if (e.key === SNAPSHOT_KEY || e.key === SYNC_KEY) readLocalSnapshot();
+    });
 
-    renderProfileBar();
-    if (!hasCompleteProfile()) openProfileModal();
     loadStore();
     setInterval(loadStore, 2500);
   </script>
