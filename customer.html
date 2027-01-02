@@ -3,418 +3,370 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شوبوكس — بطاقات الألعاب</title>
+  <title>شوبوكس</title>
   <style>
-    :root { --bar: #d32f2f; --hero-bg: #ffffff; --hero-text: #111827; --border: #e5e7eb; }
+    :root {
+      --bar: #d32f2f;
+      --hero-bg: #ffffff;
+      --hero-text: #111827;
+      --border: #e5e7eb;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #111827; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #111827; }
+
+    /* شريط علوي مسطح نفس الصورة */
     header {
-      background: var(--bar); color: #fff; padding: 14px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      position: sticky; top: 0; z-index: 20;
+      background: var(--bar);
+      color: #fff;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .brand { font-size: 20px; font-weight: 800; }
-    .nav { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
-    .nav button { background: transparent; color: #fff; border: 0; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .nav button.active { text-decoration: underline; text-underline-offset: 6px; }
-    .sync-badge { font-size: 12px; opacity: .88; }
+    .brand { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .nav { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+    .nav button {
+      background: transparent;
+      color: #fff;
+      border: 0;
+      padding: 4px 0;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: .92;
+    }
+    .nav button:hover,
+    .nav button.active { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+
+    /* واجهة البداية النظيفة */
     .hero {
-      display: none; min-height: calc(100vh - 58px);
-      background: var(--hero-bg); color: var(--hero-text);
-      align-items: center; justify-content: center; flex-direction: column; text-align: center;
-      padding: 36px 20px; background-size: cover; background-position: center;
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      min-height: calc(100vh - 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      background-size: cover;
+      background-position: center;
     }
-    .hero.active { display: flex; }
-    .hero h1 { margin: 0 0 14px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; }
-    .hero p { margin: 0 0 22px; color: #4b5563; max-width: 560px; font-size: 16px; }
-    .hero .cta { background: var(--bar); color: #fff; border: 0; border-radius: 10px; padding: 12px 26px; font-size: 15px; font-weight: 800; cursor: pointer; }
-    main { max-width: 1140px; margin: 0 auto; padding: 28px 20px 80px; }
+    .hero h1 { margin: 0 0 22px; font-size: clamp(28px, 4.2vw, 44px); font-weight: 800; }
+    .hero .cta {
+      background: var(--bar);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero .cta:hover { filter: brightness(.95); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
     .view { display: none; }
     .view.active { display: block; }
-    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filters button { border: 1px solid var(--border); background: #fff; color: #111827; border-radius: 999px; padding: 7px 14px; font-weight: 700; cursor: pointer; }
-    .filters button.active { background: var(--bar); color: #fff; border-color: var(--bar); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+
+    .section-title { font-size: 24px; font-weight: 800; margin: 0 0 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
     .prod {
-      border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: #fff;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, .04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
     }
-    .prod-img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; background: #f3f4f6; display: block; }
-    .prod-platform { font-size: 12px; font-weight: 800; color: #4b5563; }
-    .prod-title { font-size: 16px; font-weight: 800; line-height: 1.4; }
-    .prod-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .price { font-weight: 900; color: var(--bar); font-size: 17px; }
-    .stock { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #ecfdf5; color: #047857; }
-    .stock.out { background: #fef2f2; color: #b91c1c; }
-    .box { border: 1px solid var(--border); border-radius: 12px; padding: 20px; background: #fff; }
-    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 9px; margin-bottom: 10px; font-family: inherit; }
-    button.primary { background: var(--bar); color: #fff; border: 0; border-radius: 9px; padding: 11px 18px; font-weight: 800; cursor: pointer; }
-    button.primary:disabled { opacity: .55; cursor: not-allowed; }
-    button.dark { background: #111827; color: #fff; border: 0; border-radius: 9px; padding: 10px 12px; font-weight: 800; cursor: pointer; width: 100%; }
-    button.dark:disabled { opacity: .45; cursor: not-allowed; }
-    .msg-box { height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .msg { padding: 9px 13px; border-radius: 12px; max-width: 82%; white-space: pre-wrap; }
-    .msg.admin { background: #fee2e2; color: #7f1d1d; align-self: flex-start; }
-    .msg.customer { background: #e5e7eb; color: #111827; align-self: flex-end; }
-    .feedback { font-weight: 700; font-size: 14px; margin-top: 10px; }
-    .feedback.ok { color: #047857; }
-    .feedback.err { color: #b91c1c; }
+    .price { font-size: 17px; font-weight: 800; color: var(--bar); }
+    .stock { font-size: 13px; color: #6b7280; }
+
+    button.primary {
+      background: var(--bar);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:disabled { opacity: .45; cursor: not-allowed; }
+    button.sm { padding: 4px 10px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-weight: 700; }
+
+    .box { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fff; margin-bottom: 18px; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); }
+
+    .msg-box { height: 320px; overflow-y: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafafa; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .msg { padding: 9px 12px; border-radius: 10px; font-size: 14px; max-width: 82%; white-space: pre-wrap; }
+    .msg.admin { background: #fee2e2; align-self: flex-start; }
+    .msg.customer { background: #e5e7eb; align-self: flex-end; }
+    .chat-row { display: flex; gap: 8px; }
+    .chat-row input { margin: 0; }
+
+    .meta-note { font-size: 12px; color: #6b7280; margin-top: 10px; }
+    .err { color: #b91c1c; font-size: 14px; font-weight: 700; }
+    .ok { color: #047857; font-size: 14px; font-weight: 700; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand" id="storeTitle">شوبوكس</div>
-    <nav class="nav">
+    <nav class="nav" id="navTabs">
       <button class="active" data-view="home" onclick="switchView('home')">الرئيسية</button>
       <button data-view="products" onclick="switchView('products')">المنتجات</button>
       <span id="dynamicNav" style="display:contents;"></span>
       <button data-view="cart" onclick="switchView('cart')">السلة (<span id="cartCount">0</span>)</button>
       <button data-view="chat" onclick="switchView('chat')">الدردشة</button>
-      <span class="sync-badge" id="syncBadge"></span>
     </nav>
   </header>
 
-  <section class="hero active" id="view-home">
-    <h1 id="heroTitle">اشتر أكثر بسعر أقل</h1>
-    <p id="heroSubtitle">بطاقات شحن بلاستيشن وإكس بوكس فوراً بالريال العماني مع دردشة خاصة.</p>
+  <section class="hero view active" id="view-home">
+    <h1 id="heroTitle">تسوق أكثر وبسعر أقل</h1>
     <button class="cta" id="heroBtn" onclick="switchView('products')">تسوق الآن</button>
   </section>
 
-  <main>
+  <main id="mainWrap" style="display:none;">
     <section id="view-products" class="view">
-      <div class="section-head">
-        <h2 style="margin:0;">المنتجات</h2>
-        <div class="filters">
-          <button class="active" data-filter="all" onclick="setFilter('all')">الكل</button>
-          <button data-filter="ps" onclick="setFilter('ps')">بلاستيشن</button>
-          <button data-filter="xbox" onclick="setFilter('xbox')">إكس بوكس</button>
-        </div>
-      </div>
+      <h2 class="section-title" id="productsHeading">المنتجات</h2>
       <div id="productsGrid" class="grid"></div>
     </section>
 
     <section id="view-page" class="view">
-      <div class="box" id="customPageBox">
-        <h2 id="pageTitle"></h2>
-        <div id="pageContent" style="white-space:pre-wrap;"></div>
+      <div class="box">
+        <h2 class="section-title" id="pageTitle"></h2>
+        <div id="pageContent" style="white-space:pre-wrap;line-height:1.8;"></div>
       </div>
     </section>
 
     <section id="view-cart" class="view">
-      <h2>السلة</h2>
       <div class="box">
-        <div id="cartItems"></div>
-        <div id="cartTotal" style="font-weight:800;margin:12px 0;"></div>
+        <h2 class="section-title">السلة</h2>
+        <div id="cartList"></div>
+      </div>
+      <div class="box">
+        <h3 style="margin-top:0;">إتمام الطلب</h3>
         <input id="custName" placeholder="الاسم الكامل" />
-        <input id="custPhone" placeholder="رقم الهاتف" />
-        <input id="custEmail" type="email" placeholder="البريد الإلكتروني (اختياري)" />
-        <button class="primary" id="checkoutBtn" onclick="checkout()">إتمام الطلب</button>
-        <div id="orderMsg" class="feedback"></div>
+        <input id="custPhone" placeholder="رقم الهاتف العُماني (+968)" />
+        <input id="custEmail" type="email" placeholder="البريد الإلكتروني" />
+        <input id="discCode" placeholder="كود الخصم (اختياري)" />
+        <button class="primary" onclick="submitOrder()">تأكيد الطلب</button>
+        <div id="orderFeedback" style="margin-top:10px;"></div>
+        <div class="meta-note">معرّف الجلسة: <span id="chatIdText"></span></div>
       </div>
     </section>
 
     <section id="view-chat" class="view">
-      <h2>دردشتك الخاصة مع الإدارة</h2>
       <div class="box">
+        <h2 class="section-title">الدردشة</h2>
         <div id="chatBox" class="msg-box"></div>
-        <div style="display:flex;gap:8px;">
-          <input id="chatInput" style="margin:0;" placeholder="اكتب رسالتك أو استفسارك..." onkeydown="if(event.key==='Enter')sendMsg()" />
-          <button class="primary" id="sendChatBtn" onclick="sendMsg()">إرسال</button>
+        <div class="chat-row">
+          <input id="chatText" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendChat()" />
+          <button class="primary" onclick="sendChat()">إرسال</button>
         </div>
-        <div id="chatMsg" class="feedback"></div>
       </div>
     </section>
   </main>
 
   <script>
     const CHAT_KEY = "shobox_chat_id";
-    const SNAPSHOT_KEY = "shobox_store_snapshot";
-    const SYNC_KEY = "shobox_admin_sync";
-    const CHANNEL_NAME = "shobox_store_sync";
+    let chatId = localStorage.getItem(CHAT_KEY);
+    if (!chatId) {
+      chatId = "c_" + crypto.randomUUID().slice(0, 8);
+      localStorage.setItem(CHAT_KEY, chatId);
+    }
+    document.getElementById("chatIdText").textContent = chatId;
 
-    const DEFAULT_PRODUCTS = [
-      { id: "ps-10", name: "بطاقة شحن بلاستيشن 10 دولار", platform: "ps", price: 3.500, stock: 25, image: "" },
-      { id: "ps-15", name: "بطاقة شحن بلاستيشن 15 دولار", platform: "ps", price: 5.500, stock: 25, image: "" },
-      { id: "ps-20", name: "بطاقة شحن بلاستيشن 20 دولار", platform: "ps", price: 7.500, stock: 25, image: "" },
-      { id: "xb-15", name: "بطاقة شحن إكس بوكس 15 دولار", platform: "xbox", price: 5.900, stock: 25, image: "" },
-      { id: "xb-25", name: "بطاقة شحن إكس بوكس 25 دولار", platform: "xbox", price: 10.700, stock: 25, image: "" }
-    ];
-
-    const DEFAULT_PAGES = [
-      { id: "buy-accounts", title: "شراء الحسابات", content: "قيد الانشاء قريبا...", bgColor: "#ffffff", textColor: "#111827" },
-      { id: "gaming-gear", title: "أدوات الجيمينج", content: "قيد الانشاء قريبا...", bgColor: "#ffffff", textColor: "#111827" }
-    ];
-
-    let chatId = localStorage.getItem(CHAT_KEY) || ("cust_" + Math.random().toString(36).slice(2, 10));
-    localStorage.setItem(CHAT_KEY, chatId);
-
-    let store = { settings: {}, products: [...DEFAULT_PRODUCTS], pages: [...DEFAULT_PAGES], chats: {} };
-    let cart = JSON.parse(localStorage.getItem("shobox_cart") || "[]");
+    let pubDb = { settings: {}, products: [], discounts: [], pages: [] };
+    let cart = [];
     let currentView = "home";
     let activePageIdx = 0;
-    let activeFilter = "all";
-    let lastUpdatedAt = 0;
 
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    function safeImgUrl(url) {
-      const u = String(url || "").trim();
-      return (/^https?:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) ? u : "";
-    }
+    function switchView(view, pageIdx = 0) {
+      currentView = view;
+      activePageIdx = pageIdx;
 
-    function detectPlatform(p) {
-      const raw = String(p.platform || "").toLowerCase();
-      return (raw.includes("xb") || /إكس|اكس|xbox/i.test(p.name || "")) ? "xbox" : "ps";
-    }
-
-    function setFilter(f) {
-      activeFilter = f;
-      document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b.dataset.filter === f));
-      renderProducts();
-    }
-
-    function switchView(v, idx = 0) {
-      currentView = v; activePageIdx = idx;
-      const isHome = v === "home";
+      const isHome = view === "home";
       document.getElementById("view-home").classList.toggle("active", isHome);
-      document.querySelectorAll("main .view").forEach(el => el.classList.remove("active"));
-      if (!isHome) document.getElementById("view-" + v).classList.add("active");
-      document.querySelectorAll("header .nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
-      if (v === "page") renderPage();
-      if (v === "cart") renderCart();
-      if (v === "chat") renderChat();
+      document.getElementById("mainWrap").style.display = isHome ? "none" : "block";
+
+      document.querySelectorAll("main .view").forEach(v => v.classList.remove("active"));
+      if (!isHome) document.getElementById("view-" + view).classList.add("active");
+
+      document.querySelectorAll("#navTabs button").forEach(b => b.classList.remove("active"));
+      const selector = view === "page"
+        ? `#navTabs button[data-view="page"][data-page="${pageIdx}"]`
+        : `#navTabs button[data-view="${view}"]`;
+      const activeBtn = document.querySelector(selector);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      if (view === "page") {
+        const page = (pubDb.pages || [])[pageIdx];
+        document.getElementById("pageTitle").textContent = page ? page.title : "";
+        document.getElementById("pageContent").textContent = page ? page.content : "";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function mergePages(serverPages) {
-      const list = Array.isArray(serverPages) ? serverPages : [];
-      const titles = new Set(list.map(p => String(p && p.title || "").trim()));
-      return [...DEFAULT_PAGES.filter(dp => !titles.has(dp.title)), ...list];
-    }
+    function applyTheme(s) {
+      const root = document.documentElement.style;
+      if (s.barColor) root.setProperty("--bar", s.barColor);
+      if (s.heroBgColor) root.setProperty("--hero-bg", s.heroBgColor);
+      if (s.heroTextColor) root.setProperty("--hero-text", s.heroTextColor);
 
-    function applySnapshot(raw, mergeChats = false) {
-      if (!raw) return;
-      const src = raw.db || raw.data || raw.store || raw;
-      const serverProducts = Array.isArray(src.products) ? src.products : [];
-      const nextChats = src.chats || raw.chats || {};
-      store = {
-        settings: src.settings || raw.settings || {},
-        products: serverProducts.length ? serverProducts : [...DEFAULT_PRODUCTS],
-        pages: mergePages(src.pages),
-        chats: mergeChats ? { ...(store.chats || {}), ...nextChats } : nextChats
-      };
-      renderAll();
-      document.getElementById("syncBadge").textContent = "محدّث";
-    }
+      const hero = document.getElementById("view-home");
+      hero.style.backgroundImage = s.heroBgImage ? `url("${s.heroBgImage}")` : "none";
 
-    function readLocalSnapshot() {
-      try {
-        const snap = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "null");
-        if (snap && Number(snap.updatedAt || 0) >= lastUpdatedAt) {
-          lastUpdatedAt = Number(snap.updatedAt || Date.now());
-          applySnapshot(snap, true);
-        }
-      } catch (_) {}
+      document.title = s.storeName || "شوبوكس";
+      document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
+      document.getElementById("heroTitle").textContent = s.heroTitle || "تسوق أكثر وبسعر أقل";
+      document.getElementById("heroBtn").textContent = s.heroButtonText || "تسوق الآن";
+
+      const dyn = document.getElementById("dynamicNav");
+      dyn.innerHTML = (pubDb.pages || []).map((p, idx) =>
+        `<button data-view="page" data-page="${idx}" onclick="switchView('page',${idx})">${esc(p.title)}</button>`
+      ).join("");
+      switchView(currentView, activePageIdx);
     }
 
     async function loadStore() {
-      readLocalSnapshot();
-      try {
-        const res = await fetch(`/api/store?chatId=${encodeURIComponent(chatId)}&_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const raw = await res.json();
-        applySnapshot(raw, false);
-      } catch (_) {}
-    }
+      const [dbRes, chatRes] = await Promise.all([
+        fetch("/api/db", { cache: "no-store" }),
+        fetch("/api/chat?chatId=" + encodeURIComponent(chatId), { cache: "no-store" })
+      ]);
+      pubDb = await dbRes.json();
+      const chatData = await chatRes.json();
 
-    function renderAll() {
-      const s = store.settings || {};
-      if (s.barColor) document.documentElement.style.setProperty("--bar", s.barColor);
-      if (s.heroBgColor) document.documentElement.style.setProperty("--hero-bg", s.heroBgColor);
-      if (s.heroTextColor) document.documentElement.style.setProperty("--hero-text", s.heroTextColor);
-      document.title = s.storeName || "شوبوكس";
-      document.getElementById("storeTitle").textContent = s.storeName || "شوبوكس";
-      document.getElementById("heroTitle").textContent = s.heroTitle || "اشتر أكثر بسعر أقل";
-      const btn = document.getElementById("heroBtn");
-      btn.textContent = s.heroButtonText || "تسوق الآن";
-      btn.style.display = s.hideHeroBtn ? "none" : "";
-      const bg = safeImgUrl(s.heroBgImage);
-      document.getElementById("view-home").style.backgroundImage = bg ? `url("${bg}")` : "none";
+      applyTheme(pubDb.settings || {});
 
-      document.getElementById("dynamicNav").innerHTML = (store.pages || []).map((p, i) =>
-        `<button onclick="switchView('page',${i})">${esc(p.title)}</button>`
-      ).join("");
+      if (chatData.customer) {
+        const nameEl = document.getElementById("custName");
+        const phoneEl = document.getElementById("custPhone");
+        const emailEl = document.getElementById("custEmail");
+        if (!nameEl.value) nameEl.value = chatData.customer.name || "";
+        if (!phoneEl.value) phoneEl.value = chatData.customer.phone || "";
+        if (!emailEl.value) emailEl.value = chatData.customer.email || "";
+      }
+
       renderProducts();
-      document.getElementById("cartCount").textContent = cart.reduce((a, b) => a + b.qty, 0);
-      if (currentView === "page") renderPage();
-      if (currentView === "cart") renderCart();
-      if (currentView === "chat") renderChat();
+      renderCart();
+      renderChat(chatData.messages || []);
     }
 
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
-      const list = (store.products || []).map((p, idx) => ({ p, idx })).filter(({ p }) => activeFilter === "all" || detectPlatform(p) === activeFilter);
-      grid.innerHTML = list.map(({ p, idx }) => {
-        const plat = detectPlatform(p);
-        const img = safeImgUrl(p.image || p.img || p.photo || "");
-        const stock = Number(p.stock ?? 10);
-        const name = p.name || p.title || "بطاقة شحن";
-        return `
-          <div class="prod">
-            ${img ? `<img class="prod-img" src="${esc(img)}" alt="${esc(name)}" />` : `<div class="prod-img" style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#374151;">${plat === "xbox" ? "XBOX GIFT CARD" : "PSN CARD"}</div>`}
-            <div class="prod-platform">${plat === "xbox" ? "إكس بوكس" : "بلاستيشن"}</div>
-            <div class="prod-title">${esc(name)}</div>
-            <div class="prod-meta">
-              <span class="price">${Number(p.price || 0).toFixed(3)} ر.ع</span>
-              <span class="stock ${stock > 0 ? "" : "out"}">${stock > 0 ? `متوفر (${stock})` : "نفذ"}</span>
-            </div>
-            <button class="dark" ${stock <= 0 ? "disabled" : ""} onclick="addToCart(${idx})">أضف إلى السلة</button>
+      grid.innerHTML = (pubDb.products || []).map(p => {
+        const stock = Number(p.stock || 0);
+        return `<div class="prod">
+          <div>
+            <div style="font-weight:800;margin-bottom:6px;">${esc(p.name)}</div>
+            <div class="price">${Number(p.price).toFixed(3)} ر.ع</div>
+            <div class="stock">المتوفر: ${stock}</div>
           </div>
-        `;
-      }).join("") || `<div class="box" style="grid-column:1/-1;">لا توجد بطاقات.</div>`;
+          <button class="primary" ${stock <= 0 ? "disabled" : ""} onclick="addToCart(${p.id})">${stock > 0 ? "أضف للسلة" : "نفذت الكمية"}</button>
+        </div>`;
+      }).join("");
     }
 
-    function renderPage() {
-      const p = (store.pages || [])[activePageIdx] || (store.pages || [])[0];
-      document.getElementById("pageTitle").textContent = p ? p.title : "";
-      document.getElementById("pageContent").textContent = p ? p.content : "";
-      const box = document.getElementById("customPageBox");
-      if (p) { box.style.backgroundColor = p.bgColor || "#ffffff"; box.style.color = p.textColor || "#111827"; }
+    function addToCart(id) {
+      const prod = (pubDb.products || []).find(p => p.id === id);
+      if (!prod || Number(prod.stock) <= 0) return;
+      const item = cart.find(i => i.id === id);
+      if (item) {
+        if (item.qty < Number(prod.stock)) item.qty++;
+      } else {
+        cart.push({ id, qty: 1 });
+      }
+      renderCart();
     }
 
-    function addToCart(idx) {
-      const p = store.products[idx];
-      if (!p) return;
-      const id = String(p.id ?? idx);
-      const found = cart.find(x => String(x.id) === id);
-      if (found) found.qty += 1;
-      else cart.push({ id, name: p.name || "بطاقة شحن", price: Number(p.price || 0), qty: 1 });
-      localStorage.setItem("shobox_cart", JSON.stringify(cart));
-      renderAll();
+    function changeQty(id, delta) {
+      const prod = (pubDb.products || []).find(p => p.id === id);
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      else if (prod && item.qty > Number(prod.stock)) item.qty = Number(prod.stock);
+      renderCart();
     }
 
     function renderCart() {
-      const el = document.getElementById("cartItems");
-      if (!cart.length) { el.innerHTML = "السلة فارغة."; document.getElementById("cartTotal").textContent = ""; return; }
-      el.innerHTML = cart.map(x => `<div style="display:flex;justify-content:space-between;padding:6px 0;"><span>${esc(x.name)} × ${x.qty}</span><strong>${(x.price * x.qty).toFixed(3)} ر.ع</strong></div>`).join("");
-      document.getElementById("cartTotal").textContent = "الإجمالي: " + cart.reduce((a, b) => a + b.price * b.qty, 0).toFixed(3) + " ر.ع";
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("cartCount").textContent = totalQty;
+
+      const el = document.getElementById("cartList");
+      if (!cart.length) { el.textContent = "السلة فارغة."; return; }
+      let subtotal = 0;
+      el.innerHTML = cart.map(i => {
+        const p = (pubDb.products || []).find(x => x.id === i.id);
+        if (!p) return "";
+        subtotal += Number(p.price) * i.qty;
+        return `<div class="cart-row">
+          <span><strong>${esc(p.name)}</strong> — ${(p.price * i.qty).toFixed(3)} ر.ع</span>
+          <div>
+            <button class="sm" onclick="changeQty(${i.id},-1)">-</button>
+            <span style="margin:0 8px;">${i.qty}</span>
+            <button class="sm" onclick="changeQty(${i.id},1)">+</button>
+          </div>
+        </div>`;
+      }).join("") + `<div style="font-weight:800;margin-top:12px;">المجموع: ${subtotal.toFixed(3)} ر.ع</div>`;
     }
 
-    async function checkout() {
-      const msgEl = document.getElementById("orderMsg");
-      const btn = document.getElementById("checkoutBtn");
-      msgEl.className = "feedback";
-      msgEl.textContent = "";
-
-      if (!cart.length) {
-        msgEl.className = "feedback err";
-        msgEl.textContent = "السلة فارغة.";
-        return;
-      }
-      const name = document.getElementById("custName").value.trim() || "زبون";
-      const phone = document.getElementById("custPhone").value.trim() || "-";
-      const email = document.getElementById("custEmail").value.trim() || "-";
-      const total = cart.reduce((a, b) => a + Number(b.price || 0) * Number(b.qty || 1), 0);
-      const itemsText = cart.map(x => `• ${x.name} × ${x.qty} (${(Number(x.price || 0) * Number(x.qty || 1)).toFixed(3)} ر.ع)`).join("\n");
-      const orderChatText = `طلب جديد:\nالاسم: ${name}\nالهاتف: ${phone}\nالبريد: ${email}\nالمنتجات:\n${itemsText}\nالإجمالي: ${total.toFixed(3)} ر.ع`;
-
-      btn.disabled = true;
-      try {
-        // محاولة صامتة لحفظ الطلب في /api/orders إن كان متاحاً
-        fetch("/api/orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, phone, email, chatId, items: cart, total })
-        }).catch(() => {});
-
-        // إرسال الطلب مباشرة إلى دردشة الزبون الخاصة
-        const res = await fetch("/api/chat/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chatId, text: orderChatText, name, phone, email })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.ok === false) {
-          msgEl.className = "feedback err";
-          msgEl.textContent = data.error || `تعذر إرسال الطلب للدردشة (${res.status})`;
-          return;
-        }
-
-        cart = [];
-        localStorage.setItem("shobox_cart", "[]");
-        renderAll();
-        msgEl.className = "feedback ok";
-        msgEl.textContent = "تم إرسال طلبك إلى دردشتك الخاصة مع الإدارة.";
-        switchView("chat");
-        await loadStore();
-      } catch (_) {
-        msgEl.className = "feedback err";
-        msgEl.textContent = "تعذر الاتصال بالخادم.";
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function renderChat() {
-      const msgs = ((store.chats || {})[chatId] || {}).messages || [];
+    function renderChat(msgs) {
       const box = document.getElementById("chatBox");
       box.innerHTML = msgs.map(m => `<div class="msg ${m.sender === "admin" ? "admin" : "customer"}">${esc(m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    async function sendMsg() {
-      const inp = document.getElementById("chatInput");
-      const msgEl = document.getElementById("chatMsg");
-      const btn = document.getElementById("sendChatBtn");
-      const text = inp.value.trim();
-      msgEl.className = "feedback";
-      msgEl.textContent = "";
+    async function sendChat() {
+      const input = document.getElementById("chatText");
+      const text = input.value.trim();
       if (!text) return;
-
-      btn.disabled = true;
-      try {
-        const name = document.getElementById("custName")?.value.trim() || "";
-        const phone = document.getElementById("custPhone")?.value.trim() || "";
-        const email = document.getElementById("custEmail")?.value.trim() || "";
-        const res = await fetch("/api/chat/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chatId, text, name, phone, email })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.ok === false) {
-          msgEl.className = "feedback err";
-          msgEl.textContent = data.error || `تعذر إرسال الرسالة (${res.status})`;
-          return;
-        }
-        inp.value = "";
-        await loadStore();
-      } catch (_) {
-        msgEl.className = "feedback err";
-        msgEl.textContent = "تعذر الاتصال بالخادم.";
-      } finally {
-        btn.disabled = false;
-      }
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chatId, text })
+      });
+      if (res.ok) { input.value = ""; await loadStore(); }
     }
 
-    if ("BroadcastChannel" in window) {
-      const ch = new BroadcastChannel(CHANNEL_NAME);
-      ch.onmessage = (e) => {
-        if (e.data && typeof e.data === "object") {
-          lastUpdatedAt = Number(e.data.updatedAt || Date.now());
-          applySnapshot(e.data, true);
-        } else {
-          readLocalSnapshot();
-        }
+    async function submitOrder() {
+      const fb = document.getElementById("orderFeedback");
+      fb.innerHTML = "";
+      const payload = {
+        chatId,
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        email: document.getElementById("custEmail").value.trim(),
+        discountCode: document.getElementById("discCode").value.trim(),
+        items: cart
       };
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        fb.innerHTML = `<span class="err">${esc(data.error || "تعذر إتمام الطلب")}</span>`;
+        return;
+      }
+      cart = [];
+      fb.innerHTML = `<span class="ok">تم تأكيد الطلب #${esc(data.orderNum)}</span>`;
+      await loadStore();
     }
-    window.addEventListener("storage", (e) => { if (e.key === SNAPSHOT_KEY || e.key === SYNC_KEY) readLocalSnapshot(); });
 
     loadStore();
-    setInterval(loadStore, 2500);
+    setInterval(loadStore, 15000);
   </script>
 </body>
 </html>
