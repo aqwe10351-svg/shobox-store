@@ -37,8 +37,6 @@
     .ok { color: #6ee7b7; }
     .err { color: #fca5a5; }
     .login-wrap { max-width: 390px; margin: 85px auto; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
-
-    /* الدردشة */
     .chat-layout { display: grid; grid-template-columns: 290px 1fr; gap: 14px; }
     .chat-list { border: 1px solid var(--border); border-radius: 10px; background: #fff; max-height: 460px; overflow-y: auto; }
     .chat-item { padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
@@ -75,7 +73,7 @@
       </div>
       <div class="actions">
         <span id="statusMsg" class="status">جاهز</span>
-        <button class="btn-save" onclick="saveAllDb('تم الحفظ والمزامنة')">حفظ الكل</button>
+        <button class="btn-save" onclick="saveAllDb('تم الحفظ والمزامنة مع الزبون')">حفظ الكل</button>
         <button class="btn-ghost" onclick="logout()">خروج</button>
       </div>
     </header>
@@ -137,7 +135,7 @@
           <div><label>لون الشريط العلوي</label><input id="sBarColor" type="color" value="#d32f2f" oninput="renderThemePreview()" /></div>
           <div><label>لون خلفية البنر</label><input id="sHeroBgColor" type="color" value="#ffffff" oninput="renderThemePreview()" /></div>
           <div><label>لون نص البنر</label><input id="sHeroTextColor" type="color" value="#111827" oninput="renderThemePreview()" /></div>
-          <div><label>صورة خلفية البنر</label><input type="file" accept="image/*" onchange="handleHeroBg(this)" /></div>
+          <div><label>صورة خلفية البنر</label><input id="sHeroBgImage" type="file" accept="image/*" onchange="handleHeroBg(this)" /></div>
           <div>
             <label>إخفاء زر البنر</label>
             <select id="sHideHeroBtn" onchange="renderThemePreview()">
@@ -148,7 +146,7 @@
         </div>
         <div class="card">
           <h3 style="margin-top:0;">معاينة النمط</h3>
-          <div class="theme-preview" id="themePreview">
+          <div class="theme-preview">
             <div class="theme-preview-bar" id="prevBar">شوبوكس</div>
             <div class="theme-preview-hero" id="prevHero">
               <div id="prevTitle" style="font-size:24px;font-weight:800;margin-bottom:12px;">اشتر أكثر بسعر أقل</div>
@@ -194,6 +192,7 @@
 
   <script>
     const TOKEN_KEY = "shobox_admin_token";
+    const SNAPSHOT_KEY = "shobox_store_snapshot";
     const SYNC_KEY = "shobox_admin_sync";
     const CHANNEL_NAME = "shobox_store_sync";
 
@@ -211,7 +210,7 @@
     ];
 
     let token = sessionStorage.getItem(TOKEN_KEY) || "";
-    let db = { settings: {}, layout: {}, products: [], pages: [], discounts: [], orders: [], chats: {} };
+    let db = { settings: {}, layout: {}, products: [...DEFAULT_PRODUCTS], pages: [...DEFAULT_PAGES], discounts: [], orders: [], chats: {} };
     let editingProdIdx = -1;
     let activeChatId = "";
 
@@ -228,12 +227,23 @@
       return h;
     }
 
-    function notifyCustomers() {
-      try { localStorage.setItem(SYNC_KEY, String(Date.now())); } catch (_) {}
+    function pushSnapshotAndNotify() {
+      const snap = {
+        updatedAt: Date.now(),
+        settings: db.settings || {},
+        layout: db.layout || {},
+        products: db.products || [],
+        pages: db.pages || [],
+        chats: db.chats || {}
+      };
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
+        localStorage.setItem(SYNC_KEY, String(snap.updatedAt));
+      } catch (_) {}
       if ("BroadcastChannel" in window) {
         try {
           const ch = new BroadcastChannel(CHANNEL_NAME);
-          ch.postMessage("updated");
+          ch.postMessage(snap);
           ch.close();
         } catch (_) {}
       }
@@ -309,11 +319,13 @@
       };
       syncThemeInputs();
       renderAll();
+      pushSnapshotAndNotify();
       setStatus("متصل ومحدّث");
     }
 
     async function saveAllDb(msg = "تم الحفظ") {
       pullThemeInputs();
+      pushSnapshotAndNotify();
       const payload = {
         settings: db.settings,
         layout: db.layout,
@@ -336,14 +348,12 @@
         data = await res.json().catch(() => ({}));
       }
       if (!res.ok || data.ok === false) {
-        const err = data.error || ("فشل الحفظ (" + res.status + ")");
-        setStatus(err, true);
-        alert(err);
+        const err = data.error || ("فشل الحفظ في السيرفر (" + res.status + ")");
+        setStatus("مزامنة محلية فقط: " + err, true);
         return false;
       }
-      notifyCustomers();
+      pushSnapshotAndNotify();
       setStatus(msg);
-      await loadDb();
       return true;
     }
 
@@ -436,6 +446,7 @@
 
     async function seedDefaultCards() {
       db.products = [...DEFAULT_PRODUCTS];
+      renderProducts();
       await saveAllDb("تمت استعادة البطاقات الافتراضية");
     }
 
@@ -468,7 +479,8 @@
       if (editingProdIdx >= 0) db.products[editingProdIdx] = item;
       else db.products.push(item);
       clearProductForm();
-      await saveAllDb("تم حفظ المنتج");
+      renderProducts();
+      await saveAllDb("تم حفظ المنتج ومزامنته");
     }
 
     function editProduct(i) {
@@ -496,7 +508,8 @@
 
     async function deleteProduct(i) {
       db.products.splice(i, 1);
-      await saveAllDb("تم حذف المنتج");
+      renderProducts();
+      await saveAllDb("تم حذف المنتج ومزامنته");
     }
 
     async function addPage() {
@@ -510,7 +523,8 @@
       else db.pages.push(pageObj);
       document.getElementById("pgTitle").value = "";
       document.getElementById("pgContent").value = "";
-      await saveAllDb("تم حفظ الصفحة");
+      renderPages();
+      await saveAllDb("تم حفظ الصفحة ومزامنتها");
     }
 
     function editPage(i) {
@@ -538,7 +552,8 @@
 
     async function deletePage(i) {
       db.pages.splice(i, 1);
-      await saveAllDb("تم حذف الصفحة");
+      renderPages();
+      await saveAllDb("تم حذف الصفحة ومزامنتها");
     }
 
     function renderOrders() {
@@ -580,7 +595,6 @@
     function renderChats() {
       const list = collectChatCustomers();
       if (!activeChatId && list.length) activeChatId = list[0].chatId;
-
       document.getElementById("chatUsers").innerHTML = list.map(c => {
         const label = c.name || c.phone || c.chatId;
         const sub = [c.phone, c.email].filter(Boolean).join(" · ") || c.chatId;
@@ -614,19 +628,25 @@
       const inp = document.getElementById("adminReplyInput");
       const text = inp.value.trim();
       if (!activeChatId || !text) return;
+      const entry = db.chats[activeChatId] || { messages: [] };
+      entry.messages = Array.isArray(entry.messages) ? entry.messages : [];
+      entry.messages.push({ sender: "admin", text, ts: Date.now() });
+      db.chats[activeChatId] = entry;
+      renderChats();
+      pushSnapshotAndNotify();
+
       const res = await fetch("/api/admin/chat/reply", {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ chatId: activeChatId, text })
       });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        return alert(errData.error || "تعذر إرسال الرد");
+      if (res.ok) {
+        inp.value = "";
+        setStatus("تم إرسال الرد");
+        await loadDb();
+      } else {
+        setStatus("تم البث محلياً (تحقق من السيرفر)", true);
       }
-      inp.value = "";
-      notifyCustomers();
-      setStatus("تم إرسال الرد");
-      await loadDb();
     }
 
     async function changePin() {
